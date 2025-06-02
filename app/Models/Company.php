@@ -12,9 +12,9 @@ class Company extends Model
         'name',
         'gst_number',
         'address',
-        'city',
-        'state',
-        'country',
+        'city_id',
+        'state_id',
+        'country_id',
         'postal_code',
         'phone',
         'email',
@@ -26,13 +26,28 @@ class Company extends Model
         'gst_number' => 'nullable',
     ];
 
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(CompanyCategory::class, 'company_category_id');
-    }
-
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    public function companyCategory(): BelongsTo
+    {
+        return $this->belongsTo(CompanyCategory::class);
+    }
+
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function state(): BelongsTo
+    {
+        return $this->belongsTo(State::class);
+    }
+
+    public function city(): BelongsTo
+    {
+        return $this->belongsTo(City::class);
     }
 }

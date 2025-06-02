@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\City;
 use App\Models\Company;
 use App\Models\CompanyCategory;
+use App\Models\Country;
+use App\Models\State;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Auth\Events\Registered;
@@ -23,8 +26,14 @@ class RegisteredUserController extends Controller
 	 */
 	public function create(): Response
 	{
+		$india = Country::where('iso3', 'IND')->first();
+
 		return Inertia::render('auth/register', [
 			'companyCategories' => CompanyCategory::all(),
+			'countries' => Country::all(),
+			'states' => $india ? State::where('country_id', $india->id)->get() : collect(),
+			'cities' => $india ? City::where('country_id', $india->id)->get() : collect(),
+			'defaultCountry' => $india,
 		]);
 	}
 
@@ -42,9 +51,9 @@ class RegisteredUserController extends Controller
 			'company_name' => 'required|string|max:255',
 			'gst_number' => 'nullable|string|max:255|unique:companies',
 			'address' => 'required|string|max:255',
-			'city' => 'required|string|max:255',
-			'state' => 'required|string|max:255',
-			'country' => 'required|string|max:255',
+			'city_id' => 'required|exists:cities,id',
+			'state_id' => 'required|exists:states,id',
+			'country_id' => 'required|exists:countries,id',
 			'postal_code' => 'required|string|max:20',
 			'company_phone' => 'required|string|regex:/^\+[1-9]\d{1,14}$/',
 			'company_email' => 'required|email|max:255',
@@ -56,9 +65,9 @@ class RegisteredUserController extends Controller
 			'name' => $request->company_name,
 			'gst_number' => $request->gst_number,
 			'address' => $request->address,
-			'city' => $request->city,
-			'state' => $request->state,
-			'country' => $request->country,
+			'city_id' => $request->city_id,
+			'state_id' => $request->state_id,
+			'country_id' => $request->country_id,
 			'postal_code' => $request->postal_code,
 			'phone' => $request->company_phone,
 			'email' => $request->company_email,

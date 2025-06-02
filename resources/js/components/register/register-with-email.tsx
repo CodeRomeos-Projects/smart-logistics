@@ -4,6 +4,7 @@ import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
 import CompanyDetails from '@/components/register/company-details';
+import LocationSelector from '@/components/register/location-selector';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,45 +16,69 @@ type CompanyCategory = {
     description: string;
 };
 
+type Country = {
+    id: number;
+    name: string;
+    iso3: string;
+    phone_code: string;
+};
+
+type State = {
+    id: number;
+    name: string;
+    country_id: number;
+};
+
+type City = {
+    id: number;
+    name: string;
+    state_id: number;
+    country_id: number;
+};
+
 type RegisterForm = {
     name: string;
     email: string;
     password: string;
     password_confirmation: string;
     company_name: string;
-    registration_number: string;
+    gst_number?: string;
     address: string;
-    city: string;
-    state: string;
-    country: string;
+    country_id: number;
+    state_id: number;
+    city_id: number;
     postal_code: string;
     company_phone: string;
     company_email: string;
-    website: string;
-    company_category_id: string;
+    website?: string;
+    company_category_id: number;
 };
 
 type Props = {
     categories: CompanyCategory[];
+    countries: Country[];
+    states: State[];
+    cities: City[];
+    defaultCountry?: Country;
 };
 
-export default function RegisterWithEmail({ categories }: Props) {
-    const { data, setData, post, processing, errors, reset } = useForm<Required<RegisterForm>>({
+export default function RegisterWithEmail({ categories, countries, states, cities, defaultCountry }: Props) {
+    const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
         company_name: '',
-        registration_number: '',
+        gst_number: '',
         address: '',
-        city: '',
-        state: '',
-        country: '',
+        country_id: defaultCountry?.id || 0,
+        state_id: 0,
+        city_id: 0,
         postal_code: '',
         company_phone: '',
         company_email: '',
         website: '',
-        company_category_id: '',
+        company_category_id: 0,
     });
 
     const submit: FormEventHandler = (e) => {
@@ -61,6 +86,13 @@ export default function RegisterWithEmail({ categories }: Props) {
         post(route('register'), {
             onFinish: () => reset('password', 'password_confirmation'),
         });
+    };
+
+    const handleLocationChange = (location: { country_id: number; state_id: number; city_id: number }) => {
+        setData((data) => ({
+            ...data,
+            ...location,
+        }));
     };
 
     return (
@@ -79,6 +111,7 @@ export default function RegisterWithEmail({ categories }: Props) {
                         onChange={(e) => setData('name', e.target.value)}
                         disabled={processing}
                         placeholder="Full name"
+                        className={errors.name ? 'border-red-500' : ''}
                     />
                     <InputError message={errors.name} className="mt-2" />
                 </div>
@@ -95,6 +128,7 @@ export default function RegisterWithEmail({ categories }: Props) {
                         onChange={(e) => setData('email', e.target.value)}
                         disabled={processing}
                         placeholder="email@example.com"
+                        className={errors.email ? 'border-red-500' : ''}
                     />
                     <InputError message={errors.email} />
                 </div>
@@ -111,6 +145,7 @@ export default function RegisterWithEmail({ categories }: Props) {
                         onChange={(e) => setData('password', e.target.value)}
                         disabled={processing}
                         placeholder="Password"
+                        className={errors.password ? 'border-red-500' : ''}
                     />
                     <InputError message={errors.password} />
                 </div>
@@ -127,6 +162,7 @@ export default function RegisterWithEmail({ categories }: Props) {
                         onChange={(e) => setData('password_confirmation', e.target.value)}
                         disabled={processing}
                         placeholder="Confirm password"
+                        className={errors.password_confirmation ? 'border-red-500' : ''}
                     />
                     <InputError message={errors.password_confirmation} />
                 </div>
@@ -136,7 +172,23 @@ export default function RegisterWithEmail({ categories }: Props) {
                     <p className="text-muted-foreground text-sm">Please provide your company information below.</p>
                 </div>
 
-                <CompanyDetails categories={categories} processing={processing} errors={errors} data={data} setData={setData} />
+                <CompanyDetails categories={categories} data={data} setData={setData} errors={errors} />
+
+                <div className="space-y-4">
+                    <Label>Location</Label>
+                    <LocationSelector
+                        countries={countries}
+                        states={states}
+                        cities={cities}
+                        defaultCountry={defaultCountry}
+                        onChange={handleLocationChange}
+                        errors={{
+                            country_id: errors.country_id,
+                            state_id: errors.state_id,
+                            city_id: errors.city_id,
+                        }}
+                    />
+                </div>
 
                 <Button type="submit" className="mt-2 w-full" tabIndex={5} disabled={processing}>
                     {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
