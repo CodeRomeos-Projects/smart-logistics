@@ -6,7 +6,17 @@ import RegisterWithMobileOTP from '@/components/register/register-with-mobile-ot
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AuthLayout from '@/layouts/auth-layout';
 
-export default function Register() {
+type CompanyCategory = {
+    id: number;
+    name: string;
+    description: string;
+};
+
+type Props = {
+    companyCategories: CompanyCategory[];
+};
+
+export default function Register({ companyCategories }: Props) {
     const [activeTab, setActiveTab] = useState('mobile');
 
     return (
@@ -19,10 +29,10 @@ export default function Register() {
                     <TabsTrigger value="email">Email</TabsTrigger>
                 </TabsList>
                 <TabsContent value="mobile" className="mt-6">
-                    <RegisterWithMobileOTP />
+                    <RegisterWithMobileOTP categories={companyCategories} />
                 </TabsContent>
                 <TabsContent value="email" className="mt-6">
-                    <RegisterWithEmail />
+                    <RegisterWithEmail categories={companyCategories} />
                 </TabsContent>
             </Tabs>
         </AuthLayout>

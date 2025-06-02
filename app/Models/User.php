@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class User extends Authenticatable
 {
@@ -19,9 +20,10 @@ class User extends Authenticatable
 	 */
 	protected $fillable = [
 		'name',
-		'phone',
 		'email',
+		'phone',
 		'password',
+		'company_id',
 	];
 
 	/**
@@ -46,5 +48,10 @@ class User extends Authenticatable
 			'email_verified_at' => 'datetime',
 			'password' => 'hashed',
 		];
+	}
+
+	public function company(): BelongsTo
+	{
+		return $this->belongsTo(Company::class);
 	}
 }

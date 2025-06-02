@@ -3,24 +3,57 @@ import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
+import CompanyDetails from '@/components/register/company-details';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+
+type CompanyCategory = {
+    id: number;
+    name: string;
+    description: string;
+};
 
 type RegisterForm = {
     name: string;
     email: string;
     password: string;
     password_confirmation: string;
+    company_name: string;
+    registration_number: string;
+    address: string;
+    city: string;
+    state: string;
+    country: string;
+    postal_code: string;
+    company_phone: string;
+    company_email: string;
+    website: string;
+    company_category_id: string;
 };
 
-export default function RegisterWithEmail() {
+type Props = {
+    categories: CompanyCategory[];
+};
+
+export default function RegisterWithEmail({ categories }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm<Required<RegisterForm>>({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
+        company_name: '',
+        registration_number: '',
+        address: '',
+        city: '',
+        state: '',
+        country: '',
+        postal_code: '',
+        company_phone: '',
+        company_email: '',
+        website: '',
+        company_category_id: '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -97,6 +130,13 @@ export default function RegisterWithEmail() {
                     />
                     <InputError message={errors.password_confirmation} />
                 </div>
+
+                <div className="mt-6">
+                    <h3 className="text-lg font-medium">Company Details</h3>
+                    <p className="text-muted-foreground text-sm">Please provide your company information below.</p>
+                </div>
+
+                <CompanyDetails categories={categories} processing={processing} errors={errors} data={data} setData={setData} />
 
                 <Button type="submit" className="mt-2 w-full" tabIndex={5} disabled={processing}>
                     {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
