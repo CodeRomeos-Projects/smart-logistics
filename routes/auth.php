@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\MobileOTPController;
+use App\Http\Controllers\Auth\MobileOTPRegistrationController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -16,6 +17,13 @@ Route::middleware('guest')->group(function () {
         ->name('register');
 
     Route::post('register', [RegisteredUserController::class, 'store']);
+
+    // Mobile OTP registration routes
+    Route::post('register/mobile/send-otp', [MobileOTPRegistrationController::class, 'sendOTP'])
+        ->name('register.mobile.send-otp');
+
+    Route::post('register/mobile/verify-otp', [MobileOTPRegistrationController::class, 'verifyOTP'])
+        ->name('register.mobile.verify-otp');
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
