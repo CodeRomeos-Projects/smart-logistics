@@ -85,4 +85,29 @@ class Company extends Model
     {
         return $this->admin_user_id !== null;
     }
+
+    public function connections(): HasMany
+    {
+        return $this->hasMany(Connection::class);
+    }
+
+    public function connectedCompanies(): HasMany
+    {
+        return $this->hasMany(Connection::class, 'connected_company_id');
+    }
+
+    public function networkPosts(): HasMany
+    {
+        return $this->hasMany(NetworkPost::class);
+    }
+
+    public function dealsAsBuyer(): HasMany
+    {
+        return $this->hasMany(Deal::class, 'buyer_company_id');
+    }
+
+    public function dealsAsSeller(): HasMany
+    {
+        return $this->hasMany(Deal::class, 'seller_company_id');
+    }
 }
