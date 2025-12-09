@@ -23,21 +23,34 @@ class RegisterRequest extends FormRequest
 	 */
 	public function rules(): array
 	{
-		return [
+		$rules = [
 			'name' => 'required|string|max:255',
-			'email' => 'required|string|email|max:255|unique:' . User::class,
-			'password' => ['required', 'confirmed', Rules\Password::defaults()],
+			'phone' => 'required|string|unique:users,phone',
+			'email' => 'nullable|string|email|max:255|unique:' . User::class,
+			'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
+			'user_type' => 'required|in:end_user,trader',
 			'company_name' => 'required|string|max:255',
-			'gst_number' => 'nullable|string|max:255|unique:companies',
-			'address' => 'required|string|max:255',
-			'city_id' => 'required|exists:cities,id',
-			'state_id' => 'required|exists:states,id',
-			'country_id' => 'required|exists:countries,id',
-			'postal_code' => 'required|string|max:20',
-			'company_phone' => 'required|string|regex:/^\+[1-9]\d{1,14}$/',
-			'company_email' => 'required|email|max:255',
-			'website' => 'nullable|url|max:255',
-			'company_category_id' => 'required|exists:company_categories,id',
+			'company_is_new' => 'required|boolean',
+			'company_id' => 'required_if:company_is_new,false|exists:companies,id',
+			'designation' => 'nullable|string|max:255',
+			'verification_document' => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:5120', // 5MB max
+		];
+
+		// If new company, require company details
+		if ($this->input('company_is_new')) {
+			$rules = array_merge($rules, [
+				'company_name' => 'required|string|max:255|unique:companies,name',
+			]);
+		}
+
+		return $rules;
+	}
+
+	public function messages(): array
+	{
+		return [
+			'phone.unique' => 'This phone number is already registered.',
+			'company_id.required_if' => 'Please select a company or create a new one.',
 		];
 	}
 }

@@ -13,5 +13,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard');
 });
 
+// Company search (public for registration)
+Route::get('api/companies/search', [\App\Http\Controllers\CompanyController::class, 'search'])
+    ->name('companies.search');
+
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

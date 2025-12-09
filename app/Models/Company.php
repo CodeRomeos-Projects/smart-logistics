@@ -20,6 +20,11 @@ class Company extends Model
         'email',
         'website',
         'company_category_id',
+        'registration_type',
+        'verification_status',
+        'verification_document_path',
+        'admin_user_id',
+        'created_by',
     ];
 
     protected $casts = [
@@ -49,5 +54,35 @@ class Company extends Model
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function members(): HasMany
+    {
+        return $this->hasMany(CompanyMember::class);
+    }
+
+    public function admin(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'admin_user_id');
+    }
+
+    public function pendingMembers(): HasMany
+    {
+        return $this->hasMany(CompanyMember::class)->where('status', 'pending');
+    }
+
+    public function approvedMembers(): HasMany
+    {
+        return $this->hasMany(CompanyMember::class)->where('status', 'approved');
+    }
+
+    public function ownershipTransfers(): HasMany
+    {
+        return $this->hasMany(CompanyOwnershipTransfer::class);
+    }
+
+    public function hasAdmin(): bool
+    {
+        return $this->admin_user_id !== null;
     }
 }

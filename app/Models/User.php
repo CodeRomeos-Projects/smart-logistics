@@ -24,6 +24,10 @@ class User extends Authenticatable
 		'phone',
 		'password',
 		'company_id',
+		'user_type',
+		'last_login_at',
+		'login_count',
+		'device_info',
 	];
 
 	/**
@@ -47,11 +51,38 @@ class User extends Authenticatable
 			'phone_verified_at' => 'datetime',
 			'email_verified_at' => 'datetime',
 			'password' => 'hashed',
+			'last_login_at' => 'datetime',
+			'device_info' => 'array',
 		];
 	}
 
 	public function company(): BelongsTo
 	{
 		return $this->belongsTo(Company::class);
+	}
+
+	public function companyMember()
+	{
+		return $this->hasOne(CompanyMember::class);
+	}
+
+	public function isAdmin(): bool
+	{
+		return $this->companyMember?->role === 'admin';
+	}
+
+	public function isEndUser(): bool
+	{
+		return $this->user_type === 'end_user';
+	}
+
+	public function isTrader(): bool
+	{
+		return $this->user_type === 'trader';
+	}
+
+	public function isGPGO(): bool
+	{
+		return $this->user_type === 'gpgo';
 	}
 }
