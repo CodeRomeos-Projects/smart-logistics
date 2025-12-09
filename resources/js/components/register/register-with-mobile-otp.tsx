@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
+import { useCallback } from 'react';
 
 import InputError from '@/components/input-error';
 import CompanyDetails from '@/components/register/company-details';
@@ -83,7 +84,7 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        post(route('register.mobile.otp.send'));
+        post(route('register.mobile.send-otp'));
     };
 
     const handleLocationChange = (location: { country_id: number; state_id: number; city_id: number }) => {
@@ -92,6 +93,16 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
             ...location,
         }));
     };
+
+    const handleCompanyDataChange = useCallback(
+        (key: keyof RegisterForm, value: string | number) => {
+            setData((data) => ({
+                ...data,
+                [key]: value,
+            }));
+        },
+        [setData],
+    );
 
     const locationErrors: LocationErrors = {
         country_id: errors.country_id,
@@ -131,7 +142,7 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
                 </div>
             </div>
 
-            <CompanyDetails categories={categories} data={data} setData={setData} errors={errors} />
+            <CompanyDetails categories={categories} data={data} setData={handleCompanyDataChange} errors={errors} />
 
             <div className="space-y-4">
                 <Label>Location</Label>

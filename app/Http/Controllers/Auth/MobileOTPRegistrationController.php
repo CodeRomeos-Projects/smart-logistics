@@ -11,7 +11,6 @@ use App\Models\CompanyCategory;
 use App\Models\Country;
 use App\Models\State;
 use App\Models\User;
-use App\Providers\RouteServiceProvider;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,142 +24,142 @@ use Inertia\Response;
 
 class MobileOTPRegistrationController extends Controller
 {
-    /**
-     * Display the mobile OTP registration view.
-     */
-    public function create(): Response
-    {
-        $india = Country::where('iso3', 'IND')->first();
+	/**
+	 * Display the mobile OTP registration view.
+	 */
+	public function create(): Response
+	{
+		$india = Country::where('iso3', 'IND')->first();
 
-        return Inertia::render('auth/register-mobile', [
-            'companyCategories' => CompanyCategory::all(),
-            'countries' => Country::all(),
-            'states' => $india ? State::where('country_id', $india->id)->get() : collect(),
-            'cities' => $india ? City::where('country_id', $india->id)->get() : collect(),
-            'defaultCountry' => $india,
-        ]);
-    }
+		return Inertia::render('auth/register-mobile', [
+			'companyCategories' => CompanyCategory::all(),
+			'countries' => Country::all(),
+			'states' => $india ? State::where('country_id', $india->id)->get() : collect(),
+			'cities' => $india ? City::where('country_id', $india->id)->get() : collect(),
+			'defaultCountry' => $india,
+		]);
+	}
 
-    /**
-     * Send OTP for registration.
-     */
-    public function sendOTP(SendOTPRequest $request): RedirectResponse
-    {
-        $this->ensureIsNotRateLimited($request);
+	/**
+	 * Send OTP for registration.
+	 */
+	public function sendOTP(SendOTPRequest $request): RedirectResponse
+	{
+		$this->ensureIsNotRateLimited($request);
 
-        // TODO: Implement actual OTP sending logic
-        $otp = '123456'; // For testing only
+		// TODO: Implement actual OTP sending logic
+		$otp = '123456'; // For testing only
 
-        session([
-            'registration' => [
-                'name' => $request->name,
-                'phone' => $request->phone,
-                'company_name' => $request->company_name,
-                'gst_number' => $request->gst_number,
-                'address' => $request->address,
-                'city_id' => $request->city_id,
-                'state_id' => $request->state_id,
-                'country_id' => $request->country_id,
-                'postal_code' => $request->postal_code,
-                'company_phone' => $request->company_phone,
-                'company_email' => $request->company_email,
-                'website' => $request->website,
-                'company_category_id' => $request->company_category_id,
-                'otp' => $otp,
-                'expires_at' => now()->addMinutes(10),
-            ],
-        ]);
+		session([
+			'registration' => [
+				'name' => $request->name,
+				'phone' => $request->phone,
+				'company_name' => $request->company_name,
+				'gst_number' => $request->gst_number,
+				'address' => $request->address,
+				'city_id' => $request->city_id,
+				'state_id' => $request->state_id,
+				'country_id' => $request->country_id,
+				'postal_code' => $request->postal_code,
+				'company_phone' => $request->company_phone,
+				'company_email' => $request->company_email,
+				'website' => $request->website,
+				'company_category_id' => $request->company_category_id,
+				'otp' => $otp,
+				'expires_at' => now()->addMinutes(10),
+			],
+		]);
 
-        return redirect()->route('register.mobile.verify');
-    }
+		return redirect()->route('register.mobile.verify');
+	}
 
-    /**
-     * Display the OTP verification view.
-     */
-    public function showVerificationForm(): Response
-    {
-        if (!session()->has('registration')) {
-            return redirect()->route('register.mobile');
-        }
+	/**
+	 * Display the OTP verification view.
+	 */
+	public function showVerificationForm(): Response
+	{
+		if (!session()->has('registration')) {
+			return redirect()->route('register.mobile');
+		}
 
-        return Inertia::render('auth/verify-mobile-otp');
-    }
+		return Inertia::render('auth/verify-mobile-otp');
+	}
 
-    /**
-     * Verify OTP and complete registration.
-     */
-    public function verifyOTP(VerifyOTPRequest $request): RedirectResponse
-    {
-        $this->ensureIsNotRateLimited($request);
+	/**
+	 * Verify OTP and complete registration.
+	 */
+	public function verifyOTP(VerifyOTPRequest $request): RedirectResponse
+	{
+		$this->ensureIsNotRateLimited($request);
 
-        $registration = session('registration');
+		$registration = session('registration');
 
-        if (!$registration || now()->isAfter($registration['expires_at'])) {
-            session()->forget('registration');
-            throw ValidationException::withMessages([
-                'otp' => __('auth.otp_expired'),
-            ]);
-        }
+		if (!$registration || now()->isAfter($registration['expires_at'])) {
+			session()->forget('registration');
+			throw ValidationException::withMessages([
+				'otp' => __('auth.otp_expired'),
+			]);
+		}
 
-        if ($registration['otp'] !== $request->otp) {
-            throw ValidationException::withMessages([
-                'otp' => __('auth.invalid_otp'),
-            ]);
-        }
+		if ($registration['otp'] !== $request->otp) {
+			throw ValidationException::withMessages([
+				'otp' => __('auth.invalid_otp'),
+			]);
+		}
 
-        $company = Company::create([
-            'name' => $registration['company_name'],
-            'gst_number' => $registration['gst_number'],
-            'address' => $registration['address'],
-            'city_id' => $registration['city_id'],
-            'state_id' => $registration['state_id'],
-            'country_id' => $registration['country_id'],
-            'postal_code' => $registration['postal_code'],
-            'phone' => $registration['company_phone'],
-            'email' => $registration['company_email'],
-            'website' => $registration['website'],
-            'company_category_id' => $registration['company_category_id'],
-        ]);
+		$company = Company::create([
+			'name' => $registration['company_name'],
+			'gst_number' => $registration['gst_number'],
+			'address' => $registration['address'],
+			'city_id' => $registration['city_id'],
+			'state_id' => $registration['state_id'],
+			'country_id' => $registration['country_id'],
+			'postal_code' => $registration['postal_code'],
+			'phone' => $registration['company_phone'],
+			'email' => $registration['company_email'],
+			'website' => $registration['website'],
+			'company_category_id' => $registration['company_category_id'],
+		]);
 
-        $user = User::create([
-            'name' => $registration['name'],
-            'phone' => $registration['phone'],
-            'password' => Hash::make(str_random(16)), // Generate a random password
-            'company_id' => $company->id,
-        ]);
+		$user = User::create([
+			'name' => $registration['name'],
+			'phone' => $registration['phone'],
+			'password' => Hash::make(str_random(16)), // Generate a random password
+			'company_id' => $company->id,
+		]);
 
-        session()->forget('registration');
-        Auth::login($user);
+		session()->forget('registration');
+		Auth::login($user);
 
-        return redirect()->intended(RouteServiceProvider::HOME);
-    }
+		return redirect()->intended(route('dashboard', absolute: false));
+	}
 
-    /**
-     * Ensure the registration request is not rate limited.
-     */
-    protected function ensureIsNotRateLimited(Request $request): void
-    {
-        $key = $this->throttleKey($request);
+	/**
+	 * Ensure the registration request is not rate limited.
+	 */
+	protected function ensureIsNotRateLimited(Request $request): void
+	{
+		$key = $this->throttleKey($request);
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            $seconds = RateLimiter::availableIn($key);
+		if (RateLimiter::tooManyAttempts($key, 5)) {
+			$seconds = RateLimiter::availableIn($key);
 
-            throw ValidationException::withMessages([
-                'phone' => trans('auth.throttle', [
-                    'seconds' => $seconds,
-                    'minutes' => ceil($seconds / 60),
-                ]),
-            ]);
-        }
+			throw ValidationException::withMessages([
+				'phone' => trans('auth.throttle', [
+					'seconds' => $seconds,
+					'minutes' => ceil($seconds / 60),
+				]),
+			]);
+		}
 
-        RateLimiter::hit($key, 300); // 5 minutes
-    }
+		RateLimiter::hit($key, 300); // 5 minutes
+	}
 
-    /**
-     * Get the rate limiting throttle key for the request.
-     */
-    protected function throttleKey(Request $request): string
-    {
-        return Str::transliterate(Str::lower($request->input('phone')).'|'.$request->ip());
-    }
+	/**
+	 * Get the rate limiting throttle key for the request.
+	 */
+	protected function throttleKey(Request $request): string
+	{
+		return Str::transliterate(Str::lower($request->input('phone')) . '|' . $request->ip());
+	}
 }

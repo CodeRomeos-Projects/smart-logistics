@@ -1,3 +1,5 @@
+import React from 'react';
+
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -29,7 +31,7 @@ type Props = {
     errors: Partial<Record<keyof CompanyDetailsForm, string>>;
 };
 
-export default function CompanyDetails({ categories, data, setData, errors }: Props) {
+function CompanyDetails({ categories, data, setData, errors }: Props) {
     return (
         <div className="space-y-4">
             <div>
@@ -123,12 +125,20 @@ export default function CompanyDetails({ categories, data, setData, errors }: Pr
 
             <div>
                 <Label htmlFor="company_category_id">Company Category</Label>
-                <Select value={data.company_category_id.toString()} onValueChange={(value) => setData('company_category_id', parseInt(value))}>
+                <Select
+                    value={data.company_category_id > 0 ? data.company_category_id.toString() : ''}
+                    onValueChange={(value) => {
+                        const numValue = Number(value);
+                        if (!isNaN(numValue) && numValue > 0) {
+                            setData('company_category_id', numValue);
+                        }
+                    }}
+                >
                     <SelectTrigger id="company_category_id" className={errors.company_category_id ? 'border-red-500' : ''}>
                         <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                     <SelectContent>
-                        {categories.map((category) => (
+                        {(categories || []).map((category) => (
                             <SelectItem key={category.id} value={category.id.toString()}>
                                 {category.name}
                             </SelectItem>
@@ -140,3 +150,5 @@ export default function CompanyDetails({ categories, data, setData, errors }: Pr
         </div>
     );
 }
+
+export default React.memo(CompanyDetails);

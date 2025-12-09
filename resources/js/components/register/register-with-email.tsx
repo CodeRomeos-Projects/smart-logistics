@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { FormEventHandler, useCallback } from 'react';
 
 import InputError from '@/components/input-error';
 import CompanyDetails from '@/components/register/company-details';
@@ -95,6 +95,16 @@ export default function RegisterWithEmail({ categories, countries, states, citie
         }));
     };
 
+    const handleCompanyDataChange = useCallback(
+        (key: keyof RegisterForm, value: string | number) => {
+            setData((data) => ({
+                ...data,
+                [key]: value,
+            }));
+        },
+        [setData],
+    );
+
     return (
         <form className="flex flex-col gap-6" onSubmit={submit}>
             <div className="grid gap-6">
@@ -172,7 +182,7 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                     <p className="text-muted-foreground text-sm">Please provide your company information below.</p>
                 </div>
 
-                <CompanyDetails categories={categories} data={data} setData={setData} errors={errors} />
+                <CompanyDetails categories={categories} data={data} setData={handleCompanyDataChange} errors={errors} />
 
                 <div className="space-y-4">
                     <Label>Location</Label>

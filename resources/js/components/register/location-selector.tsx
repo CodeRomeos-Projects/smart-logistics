@@ -49,8 +49,8 @@ export default function LocationSelector({
     const [selectedCity, setSelectedCity] = useState<number>(0);
 
     // Filter states and cities based on selection
-    const filteredStates = allStates.filter((state) => state.country_id === selectedCountry);
-    const filteredCities = allCities.filter((city) => city.state_id === selectedState);
+    const filteredStates = (allStates || []).filter((state) => state.country_id === selectedCountry);
+    const filteredCities = (allCities || []).filter((city) => city.state_id === selectedState);
 
     // Reset state and city when country changes
     useEffect(() => {
@@ -89,7 +89,7 @@ export default function LocationSelector({
                         <SelectValue placeholder="Select Country" />
                     </SelectTrigger>
                     <SelectContent>
-                        {countries.map((country) => (
+                        {(countries || []).map((country) => (
                             <SelectItem key={country.id} value={country.id.toString()}>
                                 {country.name}
                             </SelectItem>
