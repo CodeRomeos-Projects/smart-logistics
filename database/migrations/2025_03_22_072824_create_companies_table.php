@@ -11,6 +11,26 @@ return new class extends Migration
 	 */
 	public function up(): void
 	{
+		// Skip if companies table already exists
+		if (Schema::hasTable('companies')) {
+			// Just add missing columns if they don't exist
+			Schema::table('companies', function (Blueprint $table) {
+				if (!Schema::hasColumn('companies', 'created_by')) {
+					$table->unsignedBigInteger('created_by')->nullable()->index()->after('id');
+				}
+				if (!Schema::hasColumn('companies', 'logo')) {
+					$table->string('logo')->nullable()->default(null)->after('email');
+				}
+				if (!Schema::hasColumn('companies', 'gst')) {
+					$table->string('gst')->nullable()->default(null)->index()->after('phone');
+				}
+				if (!Schema::hasColumn('companies', 'deleted_at')) {
+					$table->softDeletes();
+				}
+			});
+			return;
+		}
+
 		Schema::create('companies', function (Blueprint $table) {
 			$table->id();
 			$table->unsignedBigInteger('created_by')->nullable()->index();

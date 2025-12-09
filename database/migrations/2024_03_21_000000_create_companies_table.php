@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip if companies table already exists (handled by newer migration)
+        if (Schema::hasTable('companies')) {
+            return;
+        }
+
         Schema::create('companies', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -23,13 +28,23 @@ return new class extends Migration
             $table->string('phone');
             $table->string('email');
             $table->string('website')->nullable();
-            $table->foreignId('company_category_id')->constrained()->cascadeOnDelete();
+
+            // Only add foreign key if company_categories table exists
+            if (Schema::hasTable('company_categories')) {
+                $table->foreignId('company_category_id')->constrained()->cascadeOnDelete();
+            } else {
+                $table->unsignedBigInteger('company_category_id')->nullable();
+            }
+
             $table->timestamps();
         });
 
-        Schema::table('users', function (Blueprint $table) {
-            $table->foreignId('company_id')->nullable()->constrained()->nullOnDelete();
-        });
+        // Only add company_id to users if it doesn't exist
+        if (!Schema::hasColumn('users', 'company_id')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->foreignId('company_id')->nullable()->constrained()->nullOnDelete();
+            });
+        }
     }
 
     /**
