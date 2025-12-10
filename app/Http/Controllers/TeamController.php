@@ -9,7 +9,7 @@ use App\Actions\RemoveMemberAction;
 use App\Actions\RequestOwnershipTransferAction;
 use App\Actions\UpdateMemberRoleAction;
 use App\Http\Requests\RequestOwnershipTransferRequest;
-use App\Http\Requests/UpdateMemberRoleRequest;
+use App\Http\Requests\UpdateMemberRoleRequest;
 use App\Models\CompanyMember;
 use App\Models\CompanyOwnershipTransfer;
 use Illuminate\Http\RedirectResponse;
