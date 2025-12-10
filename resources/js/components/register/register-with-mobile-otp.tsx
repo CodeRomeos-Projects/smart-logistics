@@ -1,9 +1,10 @@
 import { useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 import InputError from '@/components/input-error';
-import CompanyDetails from '@/components/register/company-details';
+import CompanyAutocomplete from '@/components/register/company-autocomplete';
+import CompanyDetailsNew from '@/components/register/company-details-new';
 import LocationSelector from '@/components/register/location-selector';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,6 +48,9 @@ type RegisterForm = {
     name: string;
     phone: string;
     company_name: string;
+    company_is_new: boolean;
+    company_id: number | null;
+    designation: string;
     gst_number?: string;
     address: string;
     country_id: number;
@@ -57,6 +61,7 @@ type RegisterForm = {
     company_email: string;
     website?: string;
     company_category_id: number;
+    verification_document?: File | null;
 };
 
 type LocationErrors = {
@@ -66,10 +71,15 @@ type LocationErrors = {
 };
 
 export default function RegisterWithMobileOTP({ categories, countries, states, cities, defaultCountry }: Props) {
+    const [isNewCompany, setIsNewCompany] = useState(true);
+
     const { data, setData, post, processing, errors } = useForm<RegisterForm>({
         name: '',
         phone: '',
         company_name: '',
+        company_is_new: true,
+        company_id: null,
+        designation: '',
         gst_number: '',
         address: '',
         country_id: defaultCountry?.id || 0,
@@ -80,11 +90,31 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
         company_email: '',
         website: '',
         company_category_id: 0,
+        verification_document: null,
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        post(route('register.mobile.send-otp'));
+
+        // Set user_type to trader by default
+        const formData = {
+            ...data,
+            user_type: 'trader',
+        };
+
+        post(route('register.mobile.send-otp'), {
+            data: formData,
+            forceFormData: true, // Required for file upload
+        });
+    };
+
+    const handleCompanyChange = (companyName: string, companyId: number | null, isNew: boolean) => {
+        setIsNewCompany(isNew);
+        setData({
+            company_name: companyName,
+            company_id: companyId,
+            company_is_new: isNew,
+        });
     };
 
     const handleLocationChange = (location: { country_id: number; state_id: number; city_id: number }) => {
@@ -95,7 +125,7 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
     };
 
     const handleCompanyDataChange = useCallback(
-        (key: keyof RegisterForm, value: string | number) => {
+        (key: keyof RegisterForm, value: string | number | File | null) => {
             setData((data) => ({
                 ...data,
                 [key]: value,
@@ -123,6 +153,7 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
                         required
                         autoComplete="name"
                         className={errors.name ? 'border-red-500' : ''}
+                        disabled={processing}
                     />
                     <InputError message={errors.name} />
                 </div>
@@ -137,24 +168,84 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
                         required
                         autoComplete="tel"
                         className={errors.phone ? 'border-red-500' : ''}
+                        disabled={processing}
+                        placeholder="+91 1234567890"
                     />
                     <InputError message={errors.phone} />
                 </div>
             </div>
 
-            <CompanyDetails categories={categories} data={data} setData={handleCompanyDataChange} errors={errors} />
-
-            <div className="space-y-4">
-                <Label>Location</Label>
-                <LocationSelector
-                    countries={countries}
-                    states={states}
-                    cities={cities}
-                    defaultCountry={defaultCountry}
-                    onChange={handleLocationChange}
-                    errors={locationErrors}
-                />
+            <div className="mt-6">
+                <h3 className="text-lg font-medium">Company Details</h3>
+                <p className="text-muted-foreground text-sm">
+                    {isNewCompany
+                        ? 'Create a new company or search for an existing one.'
+                        : 'You are joining an existing company. Your request will be sent for approval.'}
+                </p>
             </div>
+
+            <CompanyAutocomplete
+                value={data.company_name}
+                selectedCompanyId={data.company_id}
+                isNewCompany={isNewCompany}
+                onChange={handleCompanyChange}
+                error={errors.company_name || errors.company_id}
+                disabled={processing}
+            />
+
+            {!isNewCompany && (
+                <div className="space-y-2">
+                    <Label htmlFor="designation">Designation *</Label>
+                    <Input
+                        id="designation"
+                        type="text"
+                        required
+                        value={data.designation}
+                        onChange={(e) => setData('designation', e.target.value)}
+                        disabled={processing}
+                        placeholder="e.g., Manager, Sales Executive"
+                        className={errors.designation ? 'border-red-500' : ''}
+                    />
+                    <InputError message={errors.designation} />
+                    <p className="text-xs text-muted-foreground">
+                        Your designation in the company (required for approval)
+                    </p>
+                </div>
+            )}
+
+            {isNewCompany && (
+                <>
+                    <CompanyDetailsNew
+                        categories={categories}
+                        data={{
+                            company_name: data.company_name,
+                            gst_number: data.gst_number,
+                            address: data.address,
+                            postal_code: data.postal_code,
+                            company_phone: data.company_phone,
+                            company_email: data.company_email,
+                            website: data.website,
+                            company_category_id: data.company_category_id,
+                            verification_document: data.verification_document,
+                        }}
+                        setData={handleCompanyDataChange}
+                        errors={errors}
+                        required={true}
+                    />
+
+                    <div className="space-y-4">
+                        <Label>Location</Label>
+                        <LocationSelector
+                            countries={countries}
+                            states={states}
+                            cities={cities}
+                            defaultCountry={defaultCountry}
+                            onChange={handleLocationChange}
+                            errors={locationErrors}
+                        />
+                    </div>
+                </>
+            )}
 
             <Button type="submit" className="w-full" disabled={processing}>
                 {processing && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}

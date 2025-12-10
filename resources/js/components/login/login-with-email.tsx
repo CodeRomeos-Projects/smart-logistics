@@ -10,14 +10,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type LoginForm = {
-    email: string;
+    identifier: string; // Can be email or phone
     password: string;
     remember: boolean;
 };
 
 export default function LoginWithEmail({ canResetPassword }: { canResetPassword: boolean }) {
     const { data, setData, post, processing, errors, reset } = useForm<Required<LoginForm>>({
-        email: '',
+        identifier: '',
         password: '',
         remember: false,
     });
@@ -32,19 +32,22 @@ export default function LoginWithEmail({ canResetPassword }: { canResetPassword:
         <form className="flex flex-col gap-6" onSubmit={submit}>
             <div className="grid gap-6">
                 <div className="grid gap-2">
-                    <Label htmlFor="email">Email address</Label>
+                    <Label htmlFor="identifier">Email or Phone Number</Label>
                     <Input
-                        id="email"
-                        type="email"
+                        id="identifier"
+                        type="text"
                         required
                         autoFocus
                         tabIndex={1}
-                        autoComplete="email"
-                        value={data.email}
-                        onChange={(e) => setData('email', e.target.value)}
-                        placeholder="email@example.com"
+                        autoComplete="username"
+                        value={data.identifier}
+                        onChange={(e) => setData('identifier', e.target.value)}
+                        placeholder="email@example.com or +91 1234567890"
                     />
-                    <InputError message={errors.email} />
+                    <InputError message={errors.identifier} />
+                    <p className="text-xs text-muted-foreground">
+                        You can login with either your email address or phone number
+                    </p>
                 </div>
 
                 <div className="grid gap-2">

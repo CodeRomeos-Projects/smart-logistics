@@ -32,14 +32,23 @@ class RegisterRequest extends FormRequest
 			'company_name' => 'required|string|max:255',
 			'company_is_new' => 'required|boolean',
 			'company_id' => 'required_if:company_is_new,false|exists:companies,id',
-			'designation' => 'nullable|string|max:255',
+			'designation' => 'required_if:company_is_new,false|nullable|string|max:255',
 			'verification_document' => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:5120', // 5MB max
 		];
 
-		// If new company, require company details
+		// If new company, require company details and verification document
 		if ($this->input('company_is_new')) {
 			$rules = array_merge($rules, [
 				'company_name' => 'required|string|max:255|unique:companies,name',
+				'address' => 'required|string|max:500',
+				'postal_code' => 'required|string|max:20',
+				'company_phone' => 'required|string|max:20',
+				'company_email' => 'required|email|max:255',
+				'company_category_id' => 'required|exists:company_categories,id',
+				'country_id' => 'required|exists:countries,id',
+				'state_id' => 'required|exists:states,id',
+				'city_id' => 'required|exists:cities,id',
+				'verification_document' => 'required|file|mimes:jpeg,jpg,png,pdf|max:5120',
 			]);
 		}
 

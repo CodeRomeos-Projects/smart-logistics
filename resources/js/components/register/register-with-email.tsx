@@ -1,9 +1,10 @@
 import { useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler, useCallback } from 'react';
+import { FormEventHandler, useCallback, useState } from 'react';
 
 import InputError from '@/components/input-error';
-import CompanyDetails from '@/components/register/company-details';
+import CompanyAutocomplete from '@/components/register/company-autocomplete';
+import CompanyDetailsNew from '@/components/register/company-details-new';
 import LocationSelector from '@/components/register/location-selector';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -41,7 +42,11 @@ type RegisterForm = {
     email: string;
     password: string;
     password_confirmation: string;
+    phone: string;
     company_name: string;
+    company_is_new: boolean;
+    company_id: number | null;
+    designation: string;
     gst_number?: string;
     address: string;
     country_id: number;
@@ -52,6 +57,7 @@ type RegisterForm = {
     company_email: string;
     website?: string;
     company_category_id: number;
+    verification_document?: File | null;
 };
 
 type Props = {
@@ -63,12 +69,18 @@ type Props = {
 };
 
 export default function RegisterWithEmail({ categories, countries, states, cities, defaultCountry }: Props) {
+    const [isNewCompany, setIsNewCompany] = useState(true);
+
     const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
+        phone: '',
         company_name: '',
+        company_is_new: true,
+        company_id: null,
+        designation: '',
         gst_number: '',
         address: '',
         country_id: defaultCountry?.id || 0,
@@ -79,12 +91,31 @@ export default function RegisterWithEmail({ categories, countries, states, citie
         company_email: '',
         website: '',
         company_category_id: 0,
+        verification_document: null,
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
+
+        // Set user_type to trader by default (can be changed later)
+        const formData = {
+            ...data,
+            user_type: 'trader',
+        };
+
         post(route('register'), {
+            data: formData,
+            forceFormData: true, // Required for file upload
             onFinish: () => reset('password', 'password_confirmation'),
+        });
+    };
+
+    const handleCompanyChange = (companyName: string, companyId: number | null, isNew: boolean) => {
+        setIsNewCompany(isNew);
+        setData({
+            company_name: companyName,
+            company_id: companyId,
+            company_is_new: isNew,
         });
     };
 
@@ -96,7 +127,7 @@ export default function RegisterWithEmail({ categories, countries, states, citie
     };
 
     const handleCompanyDataChange = useCallback(
-        (key: keyof RegisterForm, value: string | number) => {
+        (key: keyof RegisterForm, value: string | number | File | null) => {
             setData((data) => ({
                 ...data,
                 [key]: value,
@@ -127,12 +158,29 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                 </div>
 
                 <div className="grid gap-2">
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input
+                        id="phone"
+                        type="tel"
+                        required
+                        tabIndex={2}
+                        autoComplete="tel"
+                        value={data.phone}
+                        onChange={(e) => setData('phone', e.target.value)}
+                        disabled={processing}
+                        placeholder="+91 1234567890"
+                        className={errors.phone ? 'border-red-500' : ''}
+                    />
+                    <InputError message={errors.phone} />
+                </div>
+
+                <div className="grid gap-2">
                     <Label htmlFor="email">Email address</Label>
                     <Input
                         id="email"
                         type="email"
                         required
-                        tabIndex={2}
+                        tabIndex={3}
                         autoComplete="email"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
@@ -149,7 +197,7 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                         id="password"
                         type="password"
                         required
-                        tabIndex={3}
+                        tabIndex={4}
                         autoComplete="new-password"
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
@@ -166,7 +214,7 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                         id="password_confirmation"
                         type="password"
                         required
-                        tabIndex={4}
+                        tabIndex={5}
                         autoComplete="new-password"
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
@@ -179,28 +227,82 @@ export default function RegisterWithEmail({ categories, countries, states, citie
 
                 <div className="mt-6">
                     <h3 className="text-lg font-medium">Company Details</h3>
-                    <p className="text-muted-foreground text-sm">Please provide your company information below.</p>
+                    <p className="text-muted-foreground text-sm">
+                        {isNewCompany
+                            ? 'Create a new company or search for an existing one.'
+                            : 'You are joining an existing company. Your request will be sent for approval.'}
+                    </p>
                 </div>
 
-                <CompanyDetails categories={categories} data={data} setData={handleCompanyDataChange} errors={errors} />
+                <CompanyAutocomplete
+                    value={data.company_name}
+                    selectedCompanyId={data.company_id}
+                    isNewCompany={isNewCompany}
+                    onChange={handleCompanyChange}
+                    error={errors.company_name || errors.company_id}
+                    disabled={processing}
+                />
 
-                <div className="space-y-4">
-                    <Label>Location</Label>
-                    <LocationSelector
-                        countries={countries}
-                        states={states}
-                        cities={cities}
-                        defaultCountry={defaultCountry}
-                        onChange={handleLocationChange}
-                        errors={{
-                            country_id: errors.country_id,
-                            state_id: errors.state_id,
-                            city_id: errors.city_id,
-                        }}
-                    />
-                </div>
+                {!isNewCompany && (
+                    <div className="grid gap-2">
+                        <Label htmlFor="designation">Designation *</Label>
+                        <Input
+                            id="designation"
+                            type="text"
+                            required
+                            tabIndex={6}
+                            value={data.designation}
+                            onChange={(e) => setData('designation', e.target.value)}
+                            disabled={processing}
+                            placeholder="e.g., Manager, Sales Executive"
+                            className={errors.designation ? 'border-red-500' : ''}
+                        />
+                        <InputError message={errors.designation} />
+                        <p className="text-xs text-muted-foreground">
+                            Your designation in the company (required for approval)
+                        </p>
+                    </div>
+                )}
 
-                <Button type="submit" className="mt-2 w-full" tabIndex={5} disabled={processing}>
+                {isNewCompany && (
+                    <>
+                        <CompanyDetailsNew
+                            categories={categories}
+                            data={{
+                                company_name: data.company_name,
+                                gst_number: data.gst_number,
+                                address: data.address,
+                                postal_code: data.postal_code,
+                                company_phone: data.company_phone,
+                                company_email: data.company_email,
+                                website: data.website,
+                                company_category_id: data.company_category_id,
+                                verification_document: data.verification_document,
+                            }}
+                            setData={handleCompanyDataChange}
+                            errors={errors}
+                            required={true}
+                        />
+
+                        <div className="space-y-4">
+                            <Label>Location</Label>
+                            <LocationSelector
+                                countries={countries}
+                                states={states}
+                                cities={cities}
+                                defaultCountry={defaultCountry}
+                                onChange={handleLocationChange}
+                                errors={{
+                                    country_id: errors.country_id,
+                                    state_id: errors.state_id,
+                                    city_id: errors.city_id,
+                                }}
+                            />
+                        </div>
+                    </>
+                )}
+
+                <Button type="submit" className="mt-2 w-full" tabIndex={7} disabled={processing}>
                     {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                     Create account
                 </Button>
@@ -208,7 +310,7 @@ export default function RegisterWithEmail({ categories, countries, states, citie
 
             <div className="text-muted-foreground text-center text-sm">
                 Already have an account?{' '}
-                <TextLink href={route('login')} tabIndex={6}>
+                <TextLink href={route('login')} tabIndex={8}>
                     Log in
                 </TextLink>
             </div>
