@@ -71,7 +71,7 @@ type Props = {
 export default function RegisterWithEmail({ categories, countries, states, cities, defaultCountry }: Props) {
     const [isNewCompany, setIsNewCompany] = useState(true);
 
-    const { data, setData, post, processing, errors, reset } = useForm<RegisterForm>({
+    const { data, setData, post, processing, errors, reset } = useForm<RegisterForm & { user_type?: string }>({
         name: '',
         email: '',
         password: '',
@@ -92,19 +92,13 @@ export default function RegisterWithEmail({ categories, countries, states, citie
         website: '',
         company_category_id: 0,
         verification_document: null,
+        user_type: 'trader',
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        // Set user_type to trader by default (can be changed later)
-        const formData = {
-            ...data,
-            user_type: 'trader',
-        };
-
         post(route('register'), {
-            data: formData,
             forceFormData: true, // Required for file upload
             onFinish: () => reset('password', 'password_confirmation'),
         });

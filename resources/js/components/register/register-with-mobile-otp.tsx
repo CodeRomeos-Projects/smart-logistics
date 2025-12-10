@@ -73,7 +73,7 @@ type LocationErrors = {
 export default function RegisterWithMobileOTP({ categories, countries, states, cities, defaultCountry }: Props) {
     const [isNewCompany, setIsNewCompany] = useState(true);
 
-    const { data, setData, post, processing, errors } = useForm<RegisterForm>({
+    const { data, setData, post, processing, errors } = useForm<RegisterForm & { user_type?: string }>({
         name: '',
         phone: '',
         company_name: '',
@@ -91,19 +91,13 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
         website: '',
         company_category_id: 0,
         verification_document: null,
+        user_type: 'trader',
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        // Set user_type to trader by default
-        const formData = {
-            ...data,
-            user_type: 'trader',
-        };
-
         post(route('register.mobile.send-otp'), {
-            data: formData,
             forceFormData: true, // Required for file upload
         });
     };

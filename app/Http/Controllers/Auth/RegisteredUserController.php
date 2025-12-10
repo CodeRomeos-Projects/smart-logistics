@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Auth;
 use App\Actions\RegisterUserAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\City;
+use App\Models\CompanyCategory;
+use App\Models\Country;
+use App\Models\State;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -22,7 +26,15 @@ class RegisteredUserController extends Controller
 	 */
 	public function create(): Response
 	{
-		return Inertia::render('Auth/Register');
+		$india = Country::where('iso3', 'IND')->first();
+
+		return Inertia::render('auth/register', [
+			'companyCategories' => CompanyCategory::all(),
+			'countries' => Country::all(),
+			'states' => $india ? State::where('country_id', $india->id)->get() : collect(),
+			'cities' => $india ? City::where('country_id', $india->id)->get() : collect(),
+			'defaultCountry' => $india,
+		]);
 	}
 
 	/**
