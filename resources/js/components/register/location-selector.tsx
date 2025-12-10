@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import InputError from '@/components/input-error';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -48,18 +48,26 @@ export default function LocationSelector({
     const [selectedState, setSelectedState] = useState<number>(0);
     const [selectedCity, setSelectedCity] = useState<number>(0);
 
-    // Filter states and cities based on selection
-    const filteredStates = (allStates || []).filter((state) => state.country_id === selectedCountry);
-    const filteredCities = (allCities || []).filter((city) => city.state_id === selectedState);
+    // Filter states and cities based on selection - memoized to prevent recalculation
+    const filteredStates = useMemo(() => {
+        return (allStates || []).filter((state) => state.country_id === selectedCountry);
+    }, [allStates, selectedCountry]);
+
+    const filteredCities = useMemo(() => {
+        return (allCities || []).filter((city) => city.state_id === selectedState);
+    }, [allCities, selectedState]);
 
     // Reset state and city when country changes
     useEffect(() => {
         if (selectedCountry === 0) {
             setSelectedState(0);
             setSelectedCity(0);
-        } else if (!filteredStates.some((state) => state.id === selectedState)) {
-            setSelectedState(0);
-            setSelectedCity(0);
+        } else {
+            const stateExists = filteredStates.some((state) => state.id === selectedState);
+            if (!stateExists) {
+                setSelectedState(0);
+                setSelectedCity(0);
+            }
         }
     }, [selectedCountry, filteredStates, selectedState]);
 
@@ -67,8 +75,11 @@ export default function LocationSelector({
     useEffect(() => {
         if (selectedState === 0) {
             setSelectedCity(0);
-        } else if (!filteredCities.some((city) => city.id === selectedCity)) {
-            setSelectedCity(0);
+        } else {
+            const cityExists = filteredCities.some((city) => city.id === selectedCity);
+            if (!cityExists) {
+                setSelectedCity(0);
+            }
         }
     }, [selectedState, filteredCities, selectedCity]);
 
@@ -79,7 +90,8 @@ export default function LocationSelector({
             state_id: selectedState,
             city_id: selectedCity,
         });
-    }, [selectedCountry, selectedState, selectedCity, onChange]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedCountry, selectedState, selectedCity]);
 
     return (
         <div className="grid gap-4">

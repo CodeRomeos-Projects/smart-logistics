@@ -112,12 +112,12 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
         }));
     }, [setData]);
 
-    const handleLocationChange = (location: { country_id: number; state_id: number; city_id: number }) => {
+    const handleLocationChange = useCallback((location: { country_id: number; state_id: number; city_id: number }) => {
         setData((data) => ({
             ...data,
             ...location,
         }));
-    };
+    }, [setData]);
 
     const handleCompanyDataChange = useCallback(
         (key: keyof RegisterForm, value: string | number | File | null) => {
