@@ -23,16 +23,17 @@ class NetworkPostRepository
 
     public function getFeed(Company $company, int $limit = 20): Collection
     {
-        // Get posts from connected companies only
-        $connectedCompanyIds = $company->connections()
+        // Get posts from connected companies and own company
+        $connectedCompanyIds = \App\Models\Connection::where('company_id', $company->id)
             ->where('status', 'active')
             ->pluck('connected_company_id')
-            ->push($company->id);
+            ->push($company->id)
+            ->unique();
 
         return NetworkPost::whereIn('company_id', $connectedCompanyIds)
             ->latest()
             ->limit($limit)
-            ->with(['user', 'company', 'interactions'])
+            ->with(['user', 'company', 'interactions.user'])
             ->get();
     }
 

@@ -24,9 +24,9 @@ class NetworkPostController extends Controller
 
     public function index(): Response
     {
-        $posts = $this->repository->getFeed(Auth::user()->company);
+        $posts = $this->repository->getFeed(Auth::user()->company)->load(['interactions.user']);
 
-        return Inertia::render('Network/Index', [
+        return Inertia::render('network/index', [
             'posts' => NetworkPostResource::collection($posts),
         ]);
     }
