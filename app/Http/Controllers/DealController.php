@@ -77,12 +77,10 @@ class DealController extends Controller
         ]);
     }
 
-    public function updateConfirmationStatus(int $id, \Illuminate\Http\Request $request): RedirectResponse
+    public function updateConfirmationStatus(\App\Http\Requests\SetConfirmationStatusRequest $request, int $id): RedirectResponse
     {
-        $request->validate(['status' => 'required|in:confirmed,pending,hold']);
-
         $deal = \App\Models\Deal::findOrFail($id);
-        $this->setConfirmationStatusAction->execute($deal, Auth::user(), $request->input('status'));
+        $this->setConfirmationStatusAction->execute($deal, Auth::user(), $request->input('confirmation_status'));
 
         return redirect()->back()->with('success', 'Confirmation status updated');
     }

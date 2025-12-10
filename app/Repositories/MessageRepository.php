@@ -28,12 +28,12 @@ class MessageRepository
     public function pin(Message $message): bool
     {
         return $message->update([
-            'is_pinned' => true,
-            'pinned_at' => now(),
+            'is_pinned' => !$message->is_pinned,
+            'pinned_at' => $message->is_pinned ? null : now(),
         ]);
     }
 
-    public function setReminder(Message $message, int $userId, \DateTime $reminderTime): \App\Models\MessageReminder
+    public function setReminder(Message $message, int $userId, \Carbon\Carbon $reminderTime): \App\Models\MessageReminder
     {
         return $message->reminders()->create([
             'user_id' => $userId,

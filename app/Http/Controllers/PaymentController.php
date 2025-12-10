@@ -33,21 +33,14 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, int $dealId): RedirectResponse
+    public function updateStatus(\App\Http\Requests\SetPaymentStatusRequest $request, int $dealId): RedirectResponse
     {
-        $request->validate([
-            'payment_status' => 'required|in:pending,cleared,credit,partial',
-            'due_date' => 'required_if:payment_status,credit,partial|date|after:today',
-            'remaining_amount' => 'required_if:payment_status,partial|numeric|min:0',
-            'amount' => 'required|numeric|min:0',
-        ]);
-
         $deal = Deal::findOrFail($dealId);
         $payment = $this->setPaymentStatusAction->execute(
             $deal,
             Auth::user(),
             $request->input('payment_status'),
-            $request->only(['due_date', 'remaining_amount', 'amount'])
+            $request->only(['due_date', 'remaining_amount', 'amount', 'notes'])
         );
 
         return redirect()->back()->with('success', 'Payment status updated');
