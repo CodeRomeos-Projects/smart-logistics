@@ -27,12 +27,18 @@ export default function CompanyAutocomplete({
     error,
     disabled
 }: Props) {
+    const [inputValue, setInputValue] = useState(value);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [companies, setCompanies] = useState<Company[]>([]);
     const [loading, setLoading] = useState(false);
     const debounceTimer = useRef<NodeJS.Timeout | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+
+    // Sync local state with prop value when it changes externally
+    useEffect(() => {
+        setInputValue(value);
+    }, [value]);
 
     const searchCompanies = async (query: string) => {
         if (query.length < 2) {
@@ -55,8 +61,9 @@ export default function CompanyAutocomplete({
         }
     };
 
-    const handleInputChange = (inputValue: string) => {
-        onChange(inputValue, null, false);
+    const handleInputChange = (newValue: string) => {
+        setInputValue(newValue);
+        onChange(newValue, null, false);
 
         // Clear previous timer
         if (debounceTimer.current) {
@@ -65,7 +72,7 @@ export default function CompanyAutocomplete({
 
         // Set new timer
         debounceTimer.current = setTimeout(() => {
-            searchCompanies(inputValue);
+            searchCompanies(newValue);
         }, 300);
     };
 
@@ -112,10 +119,10 @@ export default function CompanyAutocomplete({
                         ref={inputRef}
                         id="company_name"
                         type="text"
-                        value={value}
+                        value={inputValue}
                         onChange={(e) => handleInputChange(e.target.value)}
                         onFocus={() => {
-                            if (value.length >= 2) {
+                            if (inputValue.length >= 2) {
                                 setShowSuggestions(true);
                             }
                         }}
@@ -123,7 +130,7 @@ export default function CompanyAutocomplete({
                         disabled={disabled}
                         className={`pl-10 pr-10 ${error ? 'border-red-500' : ''}`}
                     />
-                    {value && (
+                    {inputValue && (
                         <button
                             type="button"
                             onClick={handleClear}
@@ -168,7 +175,7 @@ export default function CompanyAutocomplete({
                                             {company.name}
                                         </button>
                                     ))}
-                                    {companies.length === 0 && !loading && value.length >= 2 && (
+                                    {companies.length === 0 && !loading && inputValue.length >= 2 && (
                                         <div className="px-2 py-1.5 text-sm text-muted-foreground">
                                             No company found. Select "New Registration" to create a new company.
                                         </div>

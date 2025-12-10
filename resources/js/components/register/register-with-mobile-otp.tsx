@@ -102,14 +102,15 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
         });
     };
 
-    const handleCompanyChange = (companyName: string, companyId: number | null, isNew: boolean) => {
+    const handleCompanyChange = useCallback((companyName: string, companyId: number | null, isNew: boolean) => {
         setIsNewCompany(isNew);
-        setData({
+        setData((prevData) => ({
+            ...prevData,
             company_name: companyName,
             company_id: companyId,
             company_is_new: isNew,
-        });
-    };
+        }));
+    }, [setData]);
 
     const handleLocationChange = (location: { country_id: number; state_id: number; city_id: number }) => {
         setData((data) => ({
