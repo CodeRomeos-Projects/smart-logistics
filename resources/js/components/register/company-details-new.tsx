@@ -1,9 +1,8 @@
-import React from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileUpload } from 'lucide-react';
-import InputError from '@/components/input-error';
+import { FileUpIcon } from 'lucide-react';
+import React from 'react';
 
 type CompanyCategory = {
     id: number;
@@ -141,19 +140,15 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
             </div>
 
             <div>
-                <Label htmlFor="verification_document">
-                    Business Card or Aadhar Card {required && '*'}
-                </Label>
+                <Label htmlFor="verification_document">Business Card or Aadhar Card {required && '*'}</Label>
                 <div className="mt-2">
                     <label
                         htmlFor="verification_document"
                         className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-6 hover:bg-gray-100"
                     >
-                        <FileUpload className="mb-2 h-8 w-8 text-gray-400" />
+                        <FileUpIcon className="mb-2 h-8 w-8 text-gray-400" />
                         <span className="text-sm text-gray-600">
-                            {data.verification_document
-                                ? data.verification_document.name
-                                : 'Click to upload or drag and drop'}
+                            {data.verification_document ? data.verification_document.name : 'Click to upload or drag and drop'}
                         </span>
                         <span className="text-xs text-gray-500">PDF, PNG, JPG (Max 5MB)</span>
                         <input
@@ -167,13 +162,10 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                     </label>
                 </div>
                 {errors.verification_document && <p className="text-sm text-red-500">{errors.verification_document}</p>}
-                <p className="mt-1 text-xs text-muted-foreground">
-                    Required for new company registration. You will become the admin.
-                </p>
+                <p className="text-muted-foreground mt-1 text-xs">Required for new company registration. You will become the admin.</p>
             </div>
         </div>
     );
 }
 
 export default React.memo(CompanyDetailsNew);
-
