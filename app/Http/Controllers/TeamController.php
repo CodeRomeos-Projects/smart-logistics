@@ -44,6 +44,8 @@ class TeamController extends Controller
             'members' => $members,
             'pendingMembers' => $pendingMembers,
             'pendingTransfers' => $pendingTransfers,
+            'isAdmin' => Auth::user()->isAdmin(),
+            'companyId' => $company->id,
         ]);
     }
 

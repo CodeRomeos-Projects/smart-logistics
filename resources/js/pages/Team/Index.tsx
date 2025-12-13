@@ -42,6 +42,8 @@ type Props = {
     members: Member[];
     pendingMembers: Member[];
     pendingTransfers: OwnershipTransfer[];
+    isAdmin: boolean;
+    companyId: number;
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -51,14 +53,8 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function TeamIndex({ members, pendingMembers, pendingTransfers }: Props) {
+export default function TeamIndex({ members, pendingMembers, pendingTransfers, isAdmin, companyId }: Props) {
     const { auth } = usePage<SharedData>().props;
-    // Check if user is admin - this would need to be passed from backend or checked via companyMember relationship
-    // For now, we'll check if the user has admin role in their company member relationship
-    const user = auth.user;
-    const companyId = (user as { company_id?: number }).company_id;
-    // Note: isAdmin check would ideally come from backend, but we can check via companyMember if available
-    const isAdmin = (user as { companyMember?: { role?: string } }).companyMember?.role === 'admin' || false;
 
     const handleApproveMember = (memberId: number) => {
         router.post(
