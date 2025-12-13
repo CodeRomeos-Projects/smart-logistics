@@ -38,7 +38,7 @@ class ChatController extends Controller
 
         $chats = $this->chatRepository->getUserChats(Auth::user(), $type);
 
-        return Inertia::render('Chat/Index', [
+        return Inertia::render('chat/index', [
             'chats' => ChatResource::collection($chats),
             'activeTab' => $type,
         ]);
@@ -85,7 +85,7 @@ class ChatController extends Controller
             ->latest('pinned_at')
             ->get();
 
-        return Inertia::render('Chat/Room', [
+        return Inertia::render('chat/room', [
             'chat' => new ChatResource($chat),
             'messages' => MessageResource::collection($messages),
             'pinnedMessages' => MessageResource::collection($pinnedMessages),

@@ -44,6 +44,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('chat', [\App\Http\Controllers\ChatController::class, 'store'])->name('chat.store');
     Route::get('chat/{id}', [\App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
     Route::post('chat/{id}/messages', [\App\Http\Controllers\ChatController::class, 'sendMessage'])->name('chat.messages.store');
+    Route::post('chat/messages/{id}/pin', [\App\Http\Controllers\ChatController::class, 'pinMessage'])->name('chat.messages.pin');
 
     // Team Management
     Route::get('team', [\App\Http\Controllers\TeamController::class, 'index'])->name('team.index');
