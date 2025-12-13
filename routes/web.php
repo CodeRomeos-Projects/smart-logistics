@@ -65,5 +65,11 @@ Route::get('api/companies/search', [\App\Http\Controllers\CompanyController::cla
 Route::middleware('auth')->get('api/vessels/search', [\App\Http\Controllers\VesselController::class, 'search'])
     ->name('vessels.search');
 
+// User search (authenticated)
+Route::middleware('auth')->get('api/users/search', [\App\Http\Controllers\UserController::class, 'search'])
+    ->name('users.search');
+Route::middleware('auth')->get('api/companies/{companyId}/users/search', [\App\Http\Controllers\UserController::class, 'searchByCompany'])
+    ->name('companies.users.search');
+
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

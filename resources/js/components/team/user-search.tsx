@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Loader2 } from 'lucide-react';
+import { route } from 'ziggy-js';
 
 type User = {
     id: number;
@@ -63,11 +64,9 @@ export default function UserSearch({
 
         setLoading(true);
         try {
-            // Note: This endpoint needs to be created in the backend
-            // For now, we'll use a placeholder
             const url = companyId
-                ? `/api/companies/${companyId}/users/search?q=${encodeURIComponent(query)}`
-                : `/api/users/search?q=${encodeURIComponent(query)}`;
+                ? route('companies.users.search', companyId) + `?q=${encodeURIComponent(query)}`
+                : route('users.search') + `?q=${encodeURIComponent(query)}`;
 
             const response = await fetch(url);
             if (response.ok) {
