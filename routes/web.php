@@ -9,7 +9,9 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])
-        ->name('dashboard');
+        ->name('dashboard.index');
+    Route::get('dashboard/analytics', [\App\Http\Controllers\DashboardController::class, 'analytics'])
+        ->name('dashboard.analytics');
 
     // Network Posts
     Route::get('network', [\App\Http\Controllers\NetworkPostController::class, 'index'])->name('network.index');
