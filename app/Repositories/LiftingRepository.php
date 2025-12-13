@@ -15,13 +15,16 @@ class LiftingRepository
         return Lifting::create($data);
     }
 
-    public function getByVessel(Vessel $vessel, int $companyId): Collection
+    public function getByVessel(?Vessel $vessel, int $companyId): Collection
     {
-        return Lifting::where('vessel_id', $vessel->id)
-            ->where('company_id', $companyId)
-            ->with('buyerCompany')
-            ->latest()
-            ->get();
+        $query = Lifting::where('company_id', $companyId)
+            ->with(['buyerCompany', 'vessel']);
+
+        if ($vessel) {
+            $query->where('vessel_id', $vessel->id);
+        }
+
+        return $query->latest()->get();
     }
 
     public function getSummary(Vessel $vessel, int $companyId): array

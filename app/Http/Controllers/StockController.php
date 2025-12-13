@@ -9,6 +9,7 @@ use App\Actions\AdjustStockAction;
 use App\Http\Requests\AdjustLiftingRequest;
 use App\Http\Requests\AdjustStockRequest;
 use App\Http\Resources\StockResource;
+use App\Http\Resources\LiftingResource;
 use App\Models\Vessel;
 use App\Repositories\LiftingRepository;
 use App\Repositories\StockRepository;
@@ -38,9 +39,9 @@ class StockController extends Controller
             ? $this->liftingRepository->getByVessel(null, Auth::user()->company_id)
             : collect();
 
-        return Inertia::render('Stock/Index', [
+        return Inertia::render('stock/index', [
             'stock' => StockResource::collection($stockSummary),
-            'liftings' => $liftings,
+            'liftings' => LiftingResource::collection($liftings),
             'activeTab' => $tab,
         ]);
     }
@@ -73,7 +74,7 @@ class StockController extends Controller
             ->latest()
             ->get();
 
-        return Inertia::render('Stock/VesselDetail', [
+        return Inertia::render('stock/vessel-detail', [
             'vessel' => $vessel,
             'stock' => $stock,
             'transactions' => $transactions,
@@ -85,8 +86,8 @@ class StockController extends Controller
     {
         $liftings = $this->liftingRepository->getByVessel(null, Auth::user()->company_id);
 
-        return Inertia::render('Stock/Lifting', [
-            'liftings' => $liftings,
+        return Inertia::render('stock/lifting', [
+            'liftings' => LiftingResource::collection($liftings),
         ]);
     }
 
