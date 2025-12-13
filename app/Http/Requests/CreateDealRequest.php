@@ -20,7 +20,7 @@ class CreateDealRequest extends FormRequest
         $rules = [
             'truck_number' => 'required|string|max:50',
             'vessel_name' => 'required|string|max:255',
-            'seller_id' => 'required|exists:users,id',
+            'seller_id' => 'nullable|exists:users,id',
             'seller_company_id' => 'required|exists:companies,id',
             'remarks' => 'nullable|string|max:1000',
         ];

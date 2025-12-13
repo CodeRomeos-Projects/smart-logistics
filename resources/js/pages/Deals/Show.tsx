@@ -1,0 +1,329 @@
+import { Head, Link } from '@inertiajs/react';
+import AppLayout from '@/layouts/app-layout';
+import { type BreadcrumbItem } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Truck, Ship, User, FileText, DollarSign, Calendar } from 'lucide-react';
+import DocumentUpload from '@/components/deals/document-upload';
+import PaymentStatusSelector from '@/components/deals/payment-status-selector';
+import ConfirmationStatusSelector from '@/components/deals/confirmation-status-selector';
+import DealChainVisualization from '@/components/deals/deal-chain-visualization';
+import { format } from 'date-fns';
+
+type Document = {
+    id: number;
+    document_type: string;
+    file_name: string;
+    download_url: string | null;
+    uploaded_by: {
+        id: number;
+        name: string;
+    };
+    created_at: string;
+};
+
+type Payment = {
+    id: number;
+    amount: number;
+    payment_status: 'paid' | 'pending' | 'partial' | 'overdue';
+    due_date: string | null;
+    payment_date: string | null;
+    notes: string | null;
+    is_overdue: boolean;
+};
+
+type Deal = {
+    id: number;
+    truck_number: string;
+    vessel: {
+        id: number;
+        name: string;
+    };
+    buyer: {
+        id: number;
+        name: string;
+    } | null;
+    seller: {
+        id: number;
+        name: string;
+    } | null;
+    buyer_company: {
+        id: number;
+        name: string;
+    } | null;
+    seller_company: {
+        id: number;
+        name: string;
+    } | null;
+    confirmation_status: 'confirmed' | 'pending' | 'hold';
+    sharing_status: 'shared' | 'pending' | 'cancelled';
+    lr_number: string | null;
+    remarks: string | null;
+    loading_number: string | null;
+    created_at: string;
+    documents: Document[];
+    payments: Payment[];
+};
+
+type Props = {
+    deal: Deal;
+};
+
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Deals',
+        href: '/deals',
+    },
+    {
+        title: 'Deal Details',
+        href: '#',
+    },
+];
+
+const statusColors = {
+    confirmed: 'bg-green-500/10 text-green-700 dark:text-green-400',
+    pending: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400',
+    hold: 'bg-orange-500/10 text-orange-700 dark:text-orange-400',
+    shared: 'bg-blue-500/10 text-blue-700 dark:text-blue-400',
+    cancelled: 'bg-red-500/10 text-red-700 dark:text-red-400',
+    paid: 'bg-green-500/10 text-green-700 dark:text-green-400',
+    partial: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400',
+    overdue: 'bg-red-500/10 text-red-700 dark:text-red-400',
+};
+
+export default function DealsShow({ deal }: Props) {
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title={`Deal - ${deal.truck_number}`} />
+            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+                <div className="mx-auto w-full max-w-6xl space-y-6">
+                    {/* Header */}
+                    <div className="flex items-center gap-4">
+                        <Link href={route('deals.index')}>
+                            <Button variant="ghost" size="icon">
+                                <ArrowLeft className="h-4 w-4" />
+                            </Button>
+                        </Link>
+                        <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                                <h1 className="text-2xl font-bold">{deal.truck_number}</h1>
+                                <Badge
+                                    className={statusColors[deal.confirmation_status]}
+                                    variant="outline"
+                                >
+                                    {deal.confirmation_status}
+                                </Badge>
+                                {deal.sharing_status === 'cancelled' && (
+                                    <Badge className={statusColors.cancelled} variant="outline">
+                                        Cancelled
+                                    </Badge>
+                                )}
+                            </div>
+                            <p className="text-muted-foreground">
+                                Created on {format(new Date(deal.created_at), 'MMM dd, yyyy HH:mm')}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="grid gap-6 md:grid-cols-2">
+                        {/* Deal Information */}
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Deal Information</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="flex items-center gap-2">
+                                    <Truck className="h-4 w-4 text-muted-foreground" />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Truck Number</p>
+                                        <p className="font-medium">{deal.truck_number}</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Ship className="h-4 w-4 text-muted-foreground" />
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Vessel</p>
+                                        <p className="font-medium">{deal.vessel.name}</p>
+                                    </div>
+                                </div>
+
+                                {deal.seller_company && (
+                                    <div className="flex items-center gap-2">
+                                        <User className="h-4 w-4 text-muted-foreground" />
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Seller</p>
+                                            <p className="font-medium">{deal.seller_company.name}</p>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {deal.buyer_company && (
+                                    <div className="flex items-center gap-2">
+                                        <User className="h-4 w-4 text-muted-foreground" />
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Buyer</p>
+                                            <p className="font-medium">{deal.buyer_company.name}</p>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {deal.lr_number && (
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">LR Number</p>
+                                        <p className="font-medium">{deal.lr_number}</p>
+                                    </div>
+                                )}
+
+                                {deal.loading_number && (
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Loading Number</p>
+                                        <p className="font-medium">{deal.loading_number}</p>
+                                    </div>
+                                )}
+
+                                {deal.remarks && (
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">Remarks</p>
+                                        <p className="font-medium">{deal.remarks}</p>
+                                    </div>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        {/* Status Management */}
+                        <div className="space-y-6">
+                            <ConfirmationStatusSelector
+                                dealId={deal.id}
+                                currentStatus={deal.confirmation_status}
+                            />
+                            <PaymentStatusSelector
+                                dealId={deal.id}
+                                currentStatus={deal.payments[0]?.payment_status}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Documents */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Documents</CardTitle>
+                            <CardDescription>Upload and manage deal documents</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <div className="grid gap-4 md:grid-cols-3">
+                                <DocumentUpload
+                                    dealId={deal.id}
+                                    documentType="gatepass"
+                                    title="Gate Pass"
+                                    description="Upload gate pass document"
+                                />
+                                <DocumentUpload
+                                    dealId={deal.id}
+                                    documentType="sale-bill"
+                                    title="Sale Bill"
+                                    description="Upload sale bill document"
+                                />
+                                <DocumentUpload
+                                    dealId={deal.id}
+                                    documentType="purchase-bill"
+                                    title="Purchase Bill"
+                                    description="Upload purchase bill document"
+                                />
+                            </div>
+
+                            {deal.documents.length > 0 && (
+                                <div className="space-y-2">
+                                    <h3 className="font-semibold">Uploaded Documents</h3>
+                                    <div className="space-y-2">
+                                        {deal.documents.map((doc) => (
+                                            <div
+                                                key={doc.id}
+                                                className="flex items-center justify-between rounded-lg border p-3"
+                                            >
+                                                <div className="flex items-center gap-2">
+                                                    <FileText className="h-4 w-4 text-muted-foreground" />
+                                                    <div>
+                                                        <p className="font-medium">{doc.file_name}</p>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            {doc.document_type} • Uploaded by {doc.uploaded_by.name} •{' '}
+                                                            {format(new Date(doc.created_at), 'MMM dd, yyyy')}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                {doc.download_url && (
+                                                    <a
+                                                        href={doc.download_url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        <Button variant="outline" size="sm">
+                                                            Download
+                                                        </Button>
+                                                    </a>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    {/* Payments */}
+                    {deal.payments.length > 0 && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Payments</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="space-y-4">
+                                    {deal.payments.map((payment) => (
+                                        <div
+                                            key={payment.id}
+                                            className="flex items-center justify-between rounded-lg border p-4"
+                                        >
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <DollarSign className="h-4 w-4 text-muted-foreground" />
+                                                    <span className="font-semibold">
+                                                        ₹{payment.amount.toLocaleString()}
+                                                    </span>
+                                                    <Badge
+                                                        className={statusColors[payment.payment_status]}
+                                                        variant="outline"
+                                                    >
+                                                        {payment.payment_status}
+                                                    </Badge>
+                                                    {payment.is_overdue && (
+                                                        <Badge className={statusColors.overdue} variant="outline">
+                                                            Overdue
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                                {payment.due_date && (
+                                                    <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+                                                        <Calendar className="h-3 w-3" />
+                                                        <span>Due: {format(new Date(payment.due_date), 'MMM dd, yyyy')}</span>
+                                                    </div>
+                                                )}
+                                                {payment.notes && (
+                                                    <p className="mt-1 text-sm text-muted-foreground">{payment.notes}</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {/* Deal Chain */}
+                    <DealChainVisualization dealId={deal.id} />
+                </div>
+            </div>
+        </AppLayout>
+    );
+}
+
