@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\ApproveCompanyMemberAction;
 use App\Actions\ApproveOwnershipTransferAction;
 use App\Actions\RemoveMemberAction;
 use App\Actions\RequestOwnershipTransferAction;
@@ -22,6 +23,7 @@ class TeamController extends Controller
     public function __construct(
         private RequestOwnershipTransferAction $requestTransferAction,
         private ApproveOwnershipTransferAction $approveTransferAction,
+        private ApproveCompanyMemberAction $approveMemberAction,
         private UpdateMemberRoleAction $updateRoleAction,
         private RemoveMemberAction $removeMemberAction
     ) {
@@ -38,7 +40,7 @@ class TeamController extends Controller
             ->with(['fromUser', 'toUser'])
             ->get();
 
-        return Inertia::render('Team/Index', [
+        return Inertia::render('team/index', [
             'members' => $members,
             'pendingMembers' => $pendingMembers,
             'pendingTransfers' => $pendingTransfers,
@@ -86,5 +88,19 @@ class TeamController extends Controller
         $this->removeMemberAction->execute($member, Auth::user());
 
         return redirect()->back()->with('success', 'Member removed');
+    }
+
+    public function approveMember(int $id, Request $request): RedirectResponse
+    {
+        $request->validate(['approve' => 'required|boolean']);
+
+        $member = CompanyMember::findOrFail($id);
+        $this->approveMemberAction->execute($member, Auth::user(), $request->input('approve'));
+
+        $message = $request->input('approve')
+            ? 'Member approved'
+            : 'Member rejected';
+
+        return redirect()->back()->with('success', $message);
     }
 }

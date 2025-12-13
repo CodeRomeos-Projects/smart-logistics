@@ -51,6 +51,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Team Management
     Route::get('team', [\App\Http\Controllers\TeamController::class, 'index'])->name('team.index');
     Route::post('team/ownership-transfer', [\App\Http\Controllers\TeamController::class, 'requestOwnershipTransfer'])->name('team.ownership-transfer');
+    Route::post('team/ownership-transfer/{id}/approve', [\App\Http\Controllers\TeamController::class, 'approveOwnershipTransfer'])->name('team.ownership-transfer.approve');
+    Route::post('team/members/{id}/approve', [\App\Http\Controllers\TeamController::class, 'approveMember'])->name('team.members.approve');
     Route::put('team/members/{id}', [\App\Http\Controllers\TeamController::class, 'updateMember'])->name('team.members.update');
     Route::delete('team/members/{id}', [\App\Http\Controllers\TeamController::class, 'removeMember'])->name('team.members.remove');
 });
