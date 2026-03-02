@@ -19,7 +19,7 @@ class DashboardController extends Controller
 
     public function index(): Response
     {
-        return Inertia::render('dashboard/index');
+        return Inertia::render('Dashboard/Index');
     }
 
     public function analytics(Request $request): Response
@@ -27,7 +27,7 @@ class DashboardController extends Controller
         $filters = $request->only(['start_date', 'end_date', 'days']);
         $analytics = $this->getAnalyticsAction->execute(Auth::user()->company, $filters);
 
-        return Inertia::render('dashboard/analytics', [
+        return Inertia::render('Dashboard/Analytics', [
             'analytics' => $analytics,
             'filters' => $filters,
         ]);
