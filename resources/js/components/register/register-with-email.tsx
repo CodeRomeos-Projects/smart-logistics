@@ -229,14 +229,26 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                     </p>
                 </div>
 
-                <CompanyAutocomplete
-                    value={data.company_name}
-                    selectedCompanyId={data.company_id}
-                    isNewCompany={isNewCompany}
-                    onChange={handleCompanyChange}
-                    error={errors.company_name || errors.company_id}
-                    disabled={processing}
-                />
+                {!isNewCompany ? (
+                    <CompanyAutocomplete
+                        value={data.company_name}
+                        selectedCompanyId={data.company_id}
+                        isNewCompany={isNewCompany}
+                        onChange={handleCompanyChange}
+                        error={errors.company_name || errors.company_id}
+                        disabled={processing}
+                    />
+                ) : (
+                    <div className="flex justify-end mt-[-1rem]">
+                        <button
+                            type="button"
+                            onClick={() => handleCompanyChange('', null, false)}
+                            className="text-sm font-medium text-blue-600 hover:text-blue-500 hover:underline"
+                        >
+                            Join an existing company instead
+                        </button>
+                    </div>
+                )}
 
                 {!isNewCompany && (
                     <div className="grid gap-2">

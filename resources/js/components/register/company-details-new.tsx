@@ -39,6 +39,20 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
     return (
         <div className="space-y-4">
             <div>
+                <Label htmlFor="company_name">Company Name {required && '*'}</Label>
+                <Input
+                    id="company_name"
+                    type="text"
+                    value={data.company_name}
+                    onChange={(e) => setData('company_name', e.target.value)}
+                    required={required}
+                    className={errors.company_name ? 'border-red-500' : ''}
+                    placeholder="Enter company name"
+                />
+                {errors.company_name && <p className="text-sm text-red-500">{errors.company_name}</p>}
+            </div>
+
+            <div>
                 <Label htmlFor="gst_number">GST Number (Optional)</Label>
                 <Input
                     id="gst_number"

@@ -80,8 +80,8 @@ export default function CompanyAutocomplete({
         if (company) {
             onChange(company.name, company.id, false);
         } else {
-            // "New Registration" selected
-            onChange('', null, true);
+            // "New Registration" selected - preserve what was typed
+            onChange(inputValue, null, true);
         }
         setShowSuggestions(false);
         inputRef.current?.blur();
@@ -151,9 +151,8 @@ export default function CompanyAutocomplete({
                                     <button
                                         type="button"
                                         onClick={() => handleSelectCompany(null)}
-                                        className={`w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent ${
-                                            isNewCompany ? 'bg-accent' : ''
-                                        }`}
+                                        className={`w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent ${isNewCompany ? 'bg-accent' : ''
+                                            }`}
                                     >
                                         <div className="flex items-center gap-2">
                                             <Building2 className="h-4 w-4" />
@@ -168,9 +167,8 @@ export default function CompanyAutocomplete({
                                             key={company.id}
                                             type="button"
                                             onClick={() => handleSelectCompany(company)}
-                                            className={`w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent ${
-                                                selectedCompanyId === company.id ? 'bg-accent' : ''
-                                            }`}
+                                            className={`w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent ${selectedCompanyId === company.id ? 'bg-accent' : ''
+                                                }`}
                                         >
                                             {company.name}
                                         </button>
