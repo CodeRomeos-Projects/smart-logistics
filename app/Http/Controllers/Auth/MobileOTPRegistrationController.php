@@ -15,6 +15,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -76,7 +77,7 @@ class MobileOTPRegistrationController extends Controller
 	/**
 	 * Display the OTP verification view.
 	 */
-	public function showVerificationForm(): Response
+	public function showVerificationForm(): Response|RedirectResponse
 	{
 		if (!session()->has('registration')) {
 			return redirect()->route('register.mobile');
@@ -107,31 +108,42 @@ class MobileOTPRegistrationController extends Controller
 			]);
 		}
 
-		$company = Company::create([
-			'name' => $registration['company_name'],
-			'gst_number' => $registration['gst_number'],
-			'address' => $registration['address'],
-			'city_id' => $registration['city_id'],
-			'state_id' => $registration['state_id'],
-			'country_id' => $registration['country_id'],
-			'postal_code' => $registration['postal_code'],
-			'phone' => $registration['company_phone'],
-			'email' => $registration['company_email'],
-			'website' => $registration['website'],
-			'company_category_id' => $registration['company_category_id'],
-		]);
+		// Check if company with GST already exists to avoid 500 collision
+		if (!empty($registration['gst_number'])) {
+			if (Company::where('gst_number', $registration['gst_number'])->exists()) {
+				throw ValidationException::withMessages([
+					'otp' => 'A company with this GST number is already registered. Please login or join the existing company.',
+				]);
+			}
+		}
 
-		$user = User::create([
-			'name' => $registration['name'],
-			'phone' => $registration['phone'],
-			'password' => Hash::make(str_random(16)), // Generate a random password
-			'company_id' => $company->id,
-		]);
+		return DB::transaction(function () use ($registration) {
+			$company = Company::create([
+				'name' => $registration['company_name'],
+				'gst_number' => $registration['gst_number'],
+				'address' => $registration['address'],
+				'city_id' => $registration['city_id'],
+				'state_id' => $registration['state_id'],
+				'country_id' => $registration['country_id'],
+				'postal_code' => $registration['postal_code'],
+				'phone' => $registration['company_phone'],
+				'email' => $registration['company_email'],
+				'website' => $registration['website'],
+				'company_category_id' => $registration['company_category_id'],
+			]);
 
-		session()->forget('registration');
-		Auth::login($user);
+			$user = User::create([
+				'name' => $registration['name'],
+				'phone' => $registration['phone'],
+				'password' => Hash::make(Str::random(16)), // Generate a random password
+				'company_id' => $company->id,
+			]);
 
-		return redirect()->intended(route('dashboard', absolute: false));
+			session()->forget('registration');
+			Auth::login($user);
+
+			return redirect()->intended(route('dashboard.index', absolute: false));
+		});
 	}
 
 	/**

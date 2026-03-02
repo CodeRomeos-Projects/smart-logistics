@@ -28,7 +28,7 @@ class Company extends Model
     ];
 
     protected $casts = [
-        'gst_number' => 'nullable',
+        //
     ];
 
     public function users(): HasMany

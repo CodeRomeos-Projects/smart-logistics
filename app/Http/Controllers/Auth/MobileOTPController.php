@@ -86,7 +86,7 @@ class MobileOTPController extends Controller
 
         RateLimiter::clear($this->throttleKey($request));
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->intended(route('dashboard.index', absolute: false));
     }
 
     /**
