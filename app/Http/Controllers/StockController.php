@@ -39,7 +39,7 @@ class StockController extends Controller
             ? $this->liftingRepository->getByVessel(null, Auth::user()->company_id)
             : collect();
 
-        return Inertia::render('stock/index', [
+        return Inertia::render('Stock/Index', [
             'stock' => StockResource::collection($stockSummary),
             'liftings' => LiftingResource::collection($liftings),
             'activeTab' => $tab,

@@ -52,7 +52,7 @@ export default function LoginWithMobileOTP() {
                             value={data.phone}
                             onChange={(e) => setData('phone', e.target.value)}
                             placeholder="+1234567890"
-                            pattern="^\+[1-9]\d{1,14}$"
+                        // pattern="^\+[1-9]\d{1,14}$"
                         />
                         <InputError message={errors.phone} />
                         <Button type="submit" className="mt-4 w-full" tabIndex={2} disabled={processing}>

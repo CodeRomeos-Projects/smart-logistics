@@ -62,7 +62,8 @@ export default function VesselSearch({ value, onSelect, error, disabled }: Props
 
     const handleInputChange = (newValue: string) => {
         setInputValue(newValue);
-        onSelect(null);
+        // Let the parent know the text changed, even if it's not a saved DB vessel yet
+        onSelect({ id: 0, name: newValue });
 
         // Clear previous timer
         if (debounceTimer.current) {
