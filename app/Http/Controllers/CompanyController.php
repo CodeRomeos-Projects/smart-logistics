@@ -30,4 +30,18 @@ class CompanyController extends Controller
             'data' => CompanyResource::collection($companies),
         ]);
     }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:companies,name',
+        ]);
+
+        $company = $this->companyRepository->create($validated);
+
+        return response()->json([
+            'data' => new CompanyResource($company),
+            'message' => 'Company created successfully',
+        ], 201);
+    }
 }

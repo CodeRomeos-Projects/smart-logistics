@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Loader2 } from 'lucide-react';
+import axios from 'axios';
 
 type Vessel = {
     id: number;
@@ -48,9 +49,8 @@ export default function VesselSearch({ value, onSelect, error, disabled }: Props
 
         setLoading(true);
         try {
-            const response = await fetch(`/api/vessels/search?q=${encodeURIComponent(query)}`);
-            const data = await response.json();
-            setVessels(data.data || []);
+            const response = await axios.get(`/api/vessels/search`, { params: { q: query } });
+            setVessels(response.data.data || []);
             setShowSuggestions(true);
         } catch (error) {
             console.error('Error searching vessels:', error);

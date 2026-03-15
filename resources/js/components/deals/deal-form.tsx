@@ -100,9 +100,9 @@ export default function DealForm({ isTrader = false, onSubmit }: Props) {
                             placeholder="Search seller company..."
                             error={errors.seller_company_id}
                         />
-                        {errors.seller_company_id && (
+                        {/* {errors.seller_company_id && (
                             <p className="text-sm text-destructive">{errors.seller_company_id}</p>
-                        )}
+                        )} */}
                     </div>
 
                     {isTrader && (

@@ -60,6 +60,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // Company search (public for registration)
 Route::get('api/companies/search', [\App\Http\Controllers\CompanyController::class, 'search'])
     ->name('companies.search');
+Route::post('api/companies', [\App\Http\Controllers\CompanyController::class, 'store'])
+    ->name('companies.store');
 
 // Vessel search (authenticated)
 Route::middleware('auth')->get('api/vessels/search', [\App\Http\Controllers\VesselController::class, 'search'])

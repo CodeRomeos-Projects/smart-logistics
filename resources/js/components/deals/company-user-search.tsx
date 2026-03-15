@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Loader2 } from 'lucide-react';
+import axios from 'axios';
 
 type Company = {
     id: number;
@@ -28,6 +29,7 @@ export default function CompanyUserSearch({
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [companies, setCompanies] = useState<Company[]>([]);
     const [loading, setLoading] = useState(false);
+    const [createLoading, setCreateLoading] = useState(false);
     const debounceTimer = useRef<NodeJS.Timeout | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -57,9 +59,8 @@ export default function CompanyUserSearch({
 
         setLoading(true);
         try {
-            const response = await fetch(`/api/companies/search?q=${encodeURIComponent(query)}`);
-            const data = await response.json();
-            setCompanies(data.data || []);
+            const response = await axios.get(`/api/companies/search`, { params: { q: query } });
+            setCompanies(response.data.data || []);
             setShowSuggestions(true);
         } catch (error) {
             console.error('Error searching companies:', error);
@@ -81,7 +82,26 @@ export default function CompanyUserSearch({
         // Set new timer
         debounceTimer.current = setTimeout(() => {
             searchCompanies(newValue);
+            // If the query is long enough, we definitely want to show suggestions 
+            // even if it comes back empty, so we can show the "Create" button.
+            if (newValue.length >= 2) {
+                setShowSuggestions(true);
+            }
         }, 300);
+    };
+
+    const handleCreateCompany = async () => {
+        if (!inputValue || inputValue.length < 2) return;
+        setCreateLoading(true);
+        try {
+            const response = await axios.post('/api/companies', { name: inputValue });
+            const newCompany = response.data.data;
+            handleSelectCompany(newCompany);
+        } catch (error) {
+            console.error('Error creating company:', error);
+        } finally {
+            setCreateLoading(false);
+        }
     };
 
     const handleSelectCompany = (company: Company) => {
@@ -119,18 +139,33 @@ export default function CompanyUserSearch({
                 <p className="mt-1 text-sm text-destructive">{error}</p>
             )}
 
-            {showSuggestions && companies.length > 0 && (
-                <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-popover shadow-md">
-                    {companies.map((company) => (
-                        <button
-                            key={company.id}
-                            type="button"
-                            onClick={() => handleSelectCompany(company)}
-                            className="w-full px-4 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none"
-                        >
-                            {company.name}
-                        </button>
-                    ))}
+            {showSuggestions && inputValue.length >= 2 && (
+                <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-popover shadow-md border-border p-1">
+                    {companies.length > 0 ? (
+                        companies.map((company) => (
+                            <button
+                                key={company.id}
+                                type="button"
+                                onClick={() => handleSelectCompany(company)}
+                                className="w-full px-4 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none rounded-sm"
+                            >
+                                {company.name}
+                            </button>
+                        ))
+                    ) : (
+                        <div className="p-3 flex flex-col items-center justify-center gap-2">
+                            <span className="text-sm text-muted-foreground text-center">Company not found.</span>
+                            <button
+                                type="button"
+                                className="w-full inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 px-3"
+                                onClick={handleCreateCompany}
+                                disabled={createLoading || loading}
+                            >
+                                {createLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                Create "{inputValue}"
+                            </button>
+                        </div>
+                    )}
                 </div>
             )}
         </div>
