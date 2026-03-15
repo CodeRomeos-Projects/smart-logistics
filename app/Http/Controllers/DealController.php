@@ -29,14 +29,14 @@ class DealController extends Controller
     {
         $deals = $this->dealRepository->getByCompany(Auth::user()->company);
 
-        return Inertia::render('deals/index', [
+        return Inertia::render('Deals/Index', [
             'deals' => DealResource::collection($deals),
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('deals/create', [
+        return Inertia::render('Deals/Create', [
             'user_type' => Auth::user()->user_type,
         ]);
     }
@@ -62,7 +62,7 @@ class DealController extends Controller
             abort(403, 'You do not have access to this deal');
         }
 
-        return Inertia::render('deals/show', [
+        return Inertia::render('Deals/Show', [
             'deal' => new DealResource($deal),
         ]);
     }

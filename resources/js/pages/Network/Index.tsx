@@ -34,7 +34,9 @@ type NetworkPostInteraction = {
 };
 
 type Props = {
-    posts: NetworkPost[];
+    posts: {
+        data: NetworkPost[];
+    };
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -45,6 +47,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function NetworkIndex({ posts }: Props) {
+    const postsList = posts.data;
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Network" />
@@ -55,12 +58,12 @@ export default function NetworkIndex({ posts }: Props) {
 
                     {/* Posts Feed */}
                     <div className="space-y-4">
-                        {posts.length === 0 ? (
+                        {postsList.length === 0 ? (
                             <div className="border-sidebar-border/70 dark:border-sidebar-border rounded-xl border p-8 text-center">
                                 <p className="text-muted-foreground">No posts yet. Be the first to share something!</p>
                             </div>
                         ) : (
-                            posts.map((post) => <PostCard key={post.id} post={post} />)
+                            postsList.map((post) => <PostCard key={post.id} post={post} />)
                         )}
                     </div>
                 </div>

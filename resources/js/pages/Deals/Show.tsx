@@ -62,8 +62,12 @@ type Deal = {
     remarks: string | null;
     loading_number: string | null;
     created_at: string;
-    documents: Document[];
-    payments: Payment[];
+    documents: {
+        data: Document[];
+    };
+    payments: {
+        data: Payment[];
+    };
 };
 
 type Props = {
@@ -93,6 +97,9 @@ const statusColors = {
 };
 
 export default function DealsShow({ deal }: Props) {
+    const documentsList = deal.documents.data;
+    const paymentsList = deal.payments.data;
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`Deal - ${deal.truck_number}`} />
@@ -200,7 +207,7 @@ export default function DealsShow({ deal }: Props) {
                             />
                             <PaymentStatusSelector
                                 dealId={deal.id}
-                                currentStatus={deal.payments[0]?.payment_status}
+                                currentStatus={paymentsList[0]?.payment_status}
                             />
                         </div>
                     </div>
@@ -233,11 +240,11 @@ export default function DealsShow({ deal }: Props) {
                                 />
                             </div>
 
-                            {deal.documents.length > 0 && (
+                            {documentsList.length > 0 && (
                                 <div className="space-y-2">
                                     <h3 className="font-semibold">Uploaded Documents</h3>
                                     <div className="space-y-2">
-                                        {deal.documents.map((doc) => (
+                                        {documentsList.map((doc) => (
                                             <div
                                                 key={doc.id}
                                                 className="flex items-center justify-between rounded-lg border p-3"
@@ -272,14 +279,14 @@ export default function DealsShow({ deal }: Props) {
                     </Card>
 
                     {/* Payments */}
-                    {deal.payments.length > 0 && (
+                    {paymentsList.length > 0 && (
                         <Card>
                             <CardHeader>
                                 <CardTitle>Payments</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <div className="space-y-4">
-                                    {deal.payments.map((payment) => (
+                                    {paymentsList.map((payment) => (
                                         <div
                                             key={payment.id}
                                             className="flex items-center justify-between rounded-lg border p-4"

@@ -26,7 +26,9 @@ type Deal = {
 };
 
 type Props = {
-    deals: Deal[];
+    deals: {
+        data: Deal[];
+    };
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -37,6 +39,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function DealsIndex({ deals }: Props) {
+    const dealsList = deals.data;
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Deals" />
@@ -58,7 +61,7 @@ export default function DealsIndex({ deals }: Props) {
 
                     {/* Deals List */}
                     <div className="space-y-4">
-                        {deals.length === 0 ? (
+                        {dealsList.length === 0 ? (
                             <div className="border-sidebar-border/70 dark:border-sidebar-border rounded-xl border p-8 text-center">
                                 <p className="text-muted-foreground mb-4">No deals yet.</p>
                                 <Link href={route('deals.create')}>
@@ -66,7 +69,7 @@ export default function DealsIndex({ deals }: Props) {
                                 </Link>
                             </div>
                         ) : (
-                            deals.map((deal) => <DealCard key={deal.id} deal={deal} />)
+                            dealsList.map((deal) => <DealCard key={deal.id} deal={deal} />)
                         )}
                     </div>
                 </div>

@@ -13,6 +13,26 @@ const mainNavItems: NavItem[] = [
         url: '/dashboard',
         icon: LayoutGrid,
     },
+    {
+        title: 'Deals',
+        url: '/deals',
+        icon: Folder,
+    },
+    {
+        title: 'Stock',
+        url: '/stock',
+        icon: BookOpen,
+    },
+    {
+        title: 'Payments',
+        url: '/payments',
+        icon: BookOpen,
+    },
+    {
+        title: 'Analytics',
+        url: '/dashboard/analytics',
+        icon: LayoutGrid,
+    },
 ];
 
 const footerNavItems: NavItem[] = [

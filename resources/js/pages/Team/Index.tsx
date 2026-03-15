@@ -39,8 +39,12 @@ type OwnershipTransfer = {
 };
 
 type Props = {
-    members: Member[];
-    pendingMembers: Member[];
+    members: {
+        data: Member[];
+    };
+    pendingMembers: {
+        data: Member[];
+    };
     pendingTransfers: OwnershipTransfer[];
     isAdmin: boolean;
     companyId: number;
@@ -55,6 +59,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function TeamIndex({ members, pendingMembers, pendingTransfers, isAdmin, companyId }: Props) {
     const { auth } = usePage<SharedData>().props;
+    const membersList = members.data;
+    const pendingMembersList = pendingMembers.data;
 
     const handleApproveMember = (memberId: number) => {
         router.post(
@@ -124,11 +130,11 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
                         <TabsList>
                             <TabsTrigger value="members">
                                 <Users className="mr-2 h-4 w-4" />
-                                Members ({members.length})
+                                Members ({membersList.length})
                             </TabsTrigger>
                             <TabsTrigger value="pending">
                                 <UserPlus className="mr-2 h-4 w-4" />
-                                Pending ({pendingMembers.length})
+                                Pending ({pendingMembersList.length})
                             </TabsTrigger>
                             <TabsTrigger value="transfers">
                                 <ArrowRightLeft className="mr-2 h-4 w-4" />
@@ -138,7 +144,7 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
 
                         {/* Members Tab */}
                         <TabsContent value="members" className="space-y-6">
-                            {members.length === 0 ? (
+                            {membersList.length === 0 ? (
                                 <Card>
                                     <CardContent className="text-muted-foreground py-8 text-center">
                                         <p>No approved members yet.</p>
@@ -146,7 +152,7 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
                                 </Card>
                             ) : (
                                 <div className="grid gap-4 md:grid-cols-2">
-                                    {members.map((member) => (
+                                    {membersList.map((member) => (
                                         <MemberCard key={member.id} member={member} currentUserId={auth.user.id} isCurrentUserAdmin={isAdmin} />
                                     ))}
                                 </div>
@@ -155,14 +161,14 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
 
                         {/* Pending Members Tab */}
                         <TabsContent value="pending" className="space-y-6">
-                            {isAdmin && pendingMembers.length > 0 && (
+                            {isAdmin && pendingMembersList.length > 0 && (
                                 <Card>
                                     <CardHeader>
                                         <CardTitle>Pending Member Requests</CardTitle>
                                         <CardDescription>Approve or reject member requests</CardDescription>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
-                                        {pendingMembers.map((member) => (
+                                        {pendingMembersList.map((member) => (
                                             <div key={member.id} className="flex items-center justify-between rounded-lg border p-4">
                                                 <div className="flex-1">
                                                     <div className="flex items-center gap-2">
@@ -191,7 +197,7 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
                                 </Card>
                             )}
 
-                            {pendingMembers.length === 0 && (
+                            {pendingMembersList.length === 0 && (
                                 <Card>
                                     <CardContent className="text-muted-foreground py-8 text-center">
                                         <p>No pending member requests.</p>

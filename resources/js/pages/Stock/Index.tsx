@@ -38,8 +38,12 @@ type Lifting = {
 };
 
 type Props = {
-    stock: VesselStock[];
-    liftings: Lifting[];
+    stock: {
+        data: VesselStock[];
+    };
+    liftings: {
+        data: Lifting[];
+    };
     activeTab: 'stock' | 'lifting';
 };
 
@@ -51,6 +55,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function StockIndex({ stock, liftings, activeTab }: Props) {
+    const stockList = stock.data;
+    const liftingsList = liftings.data;
+
     const handleTabChange = (value: string) => {
         router.get(route('stock.index'), { tab: value }, { preserveState: true });
     };
@@ -77,13 +84,13 @@ export default function StockIndex({ stock, liftings, activeTab }: Props) {
 
                         {/* Stock Tab */}
                         <TabsContent value="stock" className="space-y-6">
-                            {stock.length === 0 ? (
+                            {stockList.length === 0 ? (
                                 <div className="border-sidebar-border/70 dark:border-sidebar-border rounded-xl border p-8 text-center">
                                     <p className="text-muted-foreground">No stock records yet.</p>
                                 </div>
                             ) : (
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                                    {stock.map((item) => (
+                                    {stockList.map((item) => (
                                         <VesselCard key={item.id} stock={item} />
                                     ))}
                                 </div>
@@ -100,7 +107,7 @@ export default function StockIndex({ stock, liftings, activeTab }: Props) {
                                     <AdjustLiftingForm />
                                 </div>
                                 <div>
-                                    <LiftingChart liftings={liftings} />
+                                    <LiftingChart liftings={liftingsList} />
                                 </div>
                             </div>
                         </TabsContent>
