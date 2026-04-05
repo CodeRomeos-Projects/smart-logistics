@@ -36,6 +36,11 @@ class Company extends Model
         return $this->hasMany(User::class);
     }
 
+    public function analyticsSnapshots(): HasMany
+    {
+        return $this->hasMany(AnalyticsSnapshot::class);
+    }
+
     public function companyCategory(): BelongsTo
     {
         return $this->belongsTo(CompanyCategory::class);

@@ -32,10 +32,11 @@ class DashboardController extends Controller
     public function analytics(Request $request): Response
     {
         $filters = $request->only(['start_date', 'end_date', 'days']);
-        $analytics = $this->getAnalyticsAction->execute(Auth::user()->company, $filters);
+        $result = $this->getAnalyticsAction->execute(Auth::user()->company, $filters);
 
         return Inertia::render('Dashboard/Analytics', [
-            'analytics' => $analytics,
+            'analytics' => $result['data'],
+            'reportMeta' => $result['meta'],
             'filters' => $filters,
         ]);
     }
