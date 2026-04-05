@@ -6,6 +6,8 @@ import { Textarea } from '@/components/ui/textarea';
 import InputError from '@/components/input-error';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import type { SharedData } from '@/types';
+import { getUserInitials, storageUrl } from '@/lib/social-utils';
 
 type PostFormData = {
     content: string;
@@ -13,7 +15,7 @@ type PostFormData = {
 };
 
 export default function PostForm() {
-    const { auth } = usePage().props as any;
+    const { auth } = usePage<SharedData>().props;
     const user = auth.user;
     const [images, setImages] = useState<File[]>([]);
     const [imagePreviews, setImagePreviews] = useState<string[]>([]);
@@ -24,10 +26,6 @@ export default function PostForm() {
         content: '',
         images: null,
     });
-
-    const getUserInitials = (name: string) => {
-        return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
-    };
 
     const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
@@ -73,7 +71,7 @@ export default function PostForm() {
                 <form onSubmit={submit} className="space-y-4">
                     <div className="flex gap-4">
                         <Avatar className="w-10 h-10 border border-border/50 hidden sm:block">
-                            <AvatarImage src={user.avatar_path ? `/storage/${user.avatar_path}` : undefined} />
+                            <AvatarImage src={storageUrl(user.avatar_path as string)} />
                             <AvatarFallback>{getUserInitials(user.name)}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 w-full">

@@ -17,9 +17,12 @@ class NetworkPostResource extends JsonResource
             'image_paths' => $this->image_paths,
             'likes_count' => $this->likes_count,
             'comments_count' => $this->comments_count,
+            'shares_count' => $this->shares_count ?? 0,
             'user' => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,
+                'avatar_path' => $this->user->avatar_path,
+                'headline' => $this->user->headline,
             ],
             'company' => [
                 'id' => $this->company->id,

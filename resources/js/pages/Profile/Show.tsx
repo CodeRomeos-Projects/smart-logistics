@@ -8,12 +8,28 @@ import { useState, useRef } from 'react';
 import { Camera, Edit2, Check, X, LoaderCircle, UserPlus, UserMinus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import type { NetworkPost } from '@/types/network';
+import { getUserInitials, storageUrl } from '@/lib/social-utils';
+
+type ProfileUser = {
+    id: number;
+    name: string;
+    avatar_path?: string;
+    cover_path?: string;
+    headline?: string;
+    bio?: string;
+    company?: { id: number; name: string };
+    followers?: { id: number }[];
+    following?: { id: number }[];
+};
 
 type ProfileProps = {
-    profileUser: any;
+    profileUser: ProfileUser;
     isOwnProfile: boolean;
     isFollowing: boolean;
-    posts: any;
+    posts: {
+        data: NetworkPost[];
+    };
 };
 
 export default function ProfileShow({ profileUser, isOwnProfile, isFollowing, posts }: ProfileProps) {
@@ -27,8 +43,8 @@ export default function ProfileShow({ profileUser, isOwnProfile, isFollowing, po
         cover: null as File | null,
     });
 
-    const [avatarPreview, setAvatarPreview] = useState(profileUser.avatar_path ? `/storage/${profileUser.avatar_path}` : '');
-    const [coverPreview, setCoverPreview] = useState(profileUser.cover_path ? `/storage/${profileUser.cover_path}` : '');
+    const [avatarPreview, setAvatarPreview] = useState(storageUrl(profileUser.avatar_path) || '');
+    const [coverPreview, setCoverPreview] = useState(storageUrl(profileUser.cover_path) || '');
 
     const avatarInputRef = useRef<HTMLInputElement>(null);
     const coverInputRef = useRef<HTMLInputElement>(null);
@@ -58,17 +74,16 @@ export default function ProfileShow({ profileUser, isOwnProfile, isFollowing, po
     };
 
     const toggleFollow = () => {
+        const prev = following;
         setFollowing(!following);
         router.post(route('users.follow', profileUser.id), {}, {
             preserveScroll: true,
-            onError: () => setFollowing(following) // revert
+            onError: () => setFollowing(prev)
         });
     };
 
-    const getUserInitials = (name: string) => name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
-
     return (
-        <AppLayout breadcrumbs={[{ title: 'Profile', href: `/profile/${profileUser.id}` }]}>
+        <AppLayout breadcrumbs={[{ title: profileUser.name, href: `/profile/${profileUser.id}` }]}>
             <Head title={`${profileUser.name} | Profile`} />
             <div className="flex h-full flex-1 flex-col items-center gap-6 p-4 md:p-6 lg:p-8">
                 <div className="w-full max-w-4xl space-y-6">
@@ -98,7 +113,7 @@ export default function ProfileShow({ profileUser, isOwnProfile, isFollowing, po
                             <div className="flex justify-between items-end -mt-16 sm:-mt-20 mb-4 relative z-10">
                                 <div className="relative group">
                                     <Avatar className="w-32 h-32 md:w-40 md:h-40 border-4 border-card shadow-md">
-                                        <AvatarImage src={avatarPreview} />
+                                        <AvatarImage src={avatarPreview || undefined} />
                                         <AvatarFallback className="text-4xl">{getUserInitials(profileUser.name)}</AvatarFallback>
                                     </Avatar>
                                     {isEditing && (
@@ -191,8 +206,8 @@ export default function ProfileShow({ profileUser, isOwnProfile, isFollowing, po
                             </Card>
                         ) : (
                             <div className="flex flex-col gap-4">
-                                {posts.data.map((post: any) => (
-                                    <PostCard key={post.id} post={post} />
+                                {posts.data.map((p) => (
+                                    <PostCard key={p.id} post={p} />
                                 ))}
                             </div>
                         )}

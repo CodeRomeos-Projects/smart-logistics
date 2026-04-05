@@ -1,47 +1,15 @@
 import { Head, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem } from '@/types';
+import { type BreadcrumbItem, type SharedData } from '@/types';
 import PostForm from '@/components/network/post-form';
 import PostCard from '@/components/network/post-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-
-type NetworkPost = {
-    id: number;
-    content: string;
-    image_paths: string[] | null;
-    likes_count: number;
-    comments_count: number;
-    shares_count: number;
-    user: {
-        id: number;
-        name: string;
-        avatar_path?: string;
-        headline?: string;
-    };
-    company: {
-        id: number;
-        name: string;
-    };
-    created_at: string;
-    interactions?: NetworkPostInteraction[];
-};
-
-type NetworkPostInteraction = {
-    id: number;
-    interaction_type: 'like' | 'comment' | 'share';
-    comment_text?: string;
-    user: {
-        id: number;
-        name: string;
-    };
-    created_at: string;
-};
+import type { NetworkPostsResponse } from '@/types/network';
+import { getUserInitials, storageUrl } from '@/lib/social-utils';
 
 type Props = {
-    posts: {
-        data: NetworkPost[];
-    };
+    posts: NetworkPostsResponse;
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -52,18 +20,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function DashboardIndex({ posts }: Props) {
-    const { auth } = usePage().props as any;
+    const { auth } = usePage<SharedData>().props;
     const user = auth.user;
     const postsList = posts.data;
-
-    const getUserInitials = (name: string) => {
-        return name
-            .split(' ')
-            .map((n) => n[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2);
-    };
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -74,18 +33,18 @@ export default function DashboardIndex({ posts }: Props) {
                 <div className="hidden lg:block w-64 flex-shrink-0 space-y-4">
                     <Card className="overflow-hidden bg-card/60 backdrop-blur border-border/50">
                         <div className="h-16 bg-muted relative">
-                            {user.cover_path && (
-                                <img src={`/storage/${user.cover_path}`} className="absolute inset-0 w-full h-full object-cover" alt="Cover" />
+                            {String(user.cover_path || '') && (
+                                <img src={storageUrl(String(user.cover_path))} className="absolute inset-0 w-full h-full object-cover" alt="Cover" />
                             )}
                         </div>
                         <CardContent className="p-4 pt-0 text-center relative">
                             <Avatar className="w-16 h-16 border-4 border-background absolute -top-8 left-1/2 -translate-x-1/2">
-                                <AvatarImage src={user.avatar_path ? `/storage/${user.avatar_path}` : undefined} />
+                                <AvatarImage src={storageUrl(user.avatar_path as string)} />
                                 <AvatarFallback>{getUserInitials(user.name)}</AvatarFallback>
                             </Avatar>
                             <div className="mt-10">
                                 <h3 className="font-semibold text-lg">{user.name}</h3>
-                                <p className="text-xs text-muted-foreground">{user.headline || 'Add a headline'}</p>
+                                <p className="text-xs text-muted-foreground">{(user.headline as string) || 'Add a headline'}</p>
                             </div>
                         </CardContent>
                     </Card>

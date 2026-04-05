@@ -32,29 +32,29 @@ class NetworkPostController extends Controller
             ->with('success', 'Post created successfully');
     }
 
-    public function like(int $id): JsonResponse
+    public function like(int $id): RedirectResponse
     {
         $post = \App\Models\NetworkPost::findOrFail($id);
-        $liked = $this->repository->like($post, Auth::user());
+        $this->repository->like($post, Auth::user());
 
-        return response()->json(['liked' => $liked]);
+        return redirect()->back();
     }
 
-    public function comment(int $id, \Illuminate\Http\Request $request): JsonResponse
+    public function comment(int $id, \Illuminate\Http\Request $request): RedirectResponse
     {
         $request->validate(['comment' => 'required|string|max:1000']);
 
         $post = \App\Models\NetworkPost::findOrFail($id);
         $this->repository->comment($post, Auth::user(), $request->input('comment'));
 
-        return response()->json(['success' => true]);
+        return redirect()->back()->with('success', 'Comment added');
     }
 
-    public function share(int $id, \Illuminate\Http\Request $request): JsonResponse
+    public function share(int $id, \Illuminate\Http\Request $request): RedirectResponse
     {
         $post = \App\Models\NetworkPost::findOrFail($id);
         $this->repository->share($post, Auth::user(), $request->input('comment'));
 
-        return response()->json(['success' => true]);
+        return redirect()->back()->with('success', 'Post shared');
     }
 }

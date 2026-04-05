@@ -18,6 +18,8 @@ class NetworkPostInteractionResource extends JsonResource
             'user' => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,
+                'avatar_path' => $this->user->avatar_path,
+                'headline' => $this->user->headline,
             ],
             'created_at' => $this->created_at,
         ];

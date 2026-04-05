@@ -6,38 +6,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import CommentSection from '@/components/network/comment-section';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Link, router } from '@inertiajs/react';
-
-type NetworkPostInteraction = {
-    id: number;
-    interaction_type: 'like' | 'comment' | 'share';
-    comment_text?: string;
-    user: {
-        id: number;
-        name: string;
-    };
-    created_at: string;
-};
-
-type NetworkPost = {
-    id: number;
-    content: string;
-    image_paths: string[] | null;
-    likes_count: number;
-    comments_count: number;
-    shares_count: number;
-    user: {
-        id: number;
-        name: string;
-        avatar_path?: string;
-        headline?: string;
-    };
-    company: {
-        id: number;
-        name: string;
-    };
-    created_at: string;
-    interactions?: NetworkPostInteraction[];
-};
+import type { NetworkPost, NetworkPostInteraction } from '@/types/network';
+import { getUserInitials, formatRelativeDate, storageUrl } from '@/lib/social-utils';
 
 type Props = {
     post: NetworkPost;
@@ -51,6 +21,10 @@ export default function PostCard({ post }: Props) {
     const [likesCount, setLikesCount] = useState(post.likes_count);
     const [sharesCount, setSharesCount] = useState(post.shares_count || 0);
     const [isShared, setIsShared] = useState(false);
+
+    const comments: NetworkPostInteraction[] = (post.interactions || []).filter(
+        (i) => i.interaction_type === 'comment'
+    );
 
     const handleLike = () => {
         const newLiked = !isLiked;
@@ -88,29 +62,12 @@ export default function PostCard({ post }: Props) {
         );
     };
 
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        const now = new Date();
-        const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-        if (diffInSeconds < 60) return 'Just now';
-        if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m`;
-        if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h`;
-        if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d`;
-
-        return date.toLocaleDateString();
-    };
-
-    const getUserInitials = (name: string) => {
-        return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
-    };
-
     return (
         <Card className="bg-card border-border/50 shadow-sm overflow-hidden transition-all duration-200">
             <CardHeader className="p-4 sm:p-5 flex flex-row items-start space-y-0">
                 <Link href={route('profile.show', post.user.id)} className="flex items-center gap-3 flex-1 group">
                     <Avatar className="h-12 w-12 border border-border/50 group-hover:opacity-90 transition-opacity">
-                        <AvatarImage src={post.user.avatar_path ? `/storage/${post.user.avatar_path}` : undefined} />
+                        <AvatarImage src={storageUrl(post.user.avatar_path)} />
                         <AvatarFallback>{getUserInitials(post.user.name)}</AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col">
@@ -119,7 +76,7 @@ export default function PostCard({ post }: Props) {
                         </h4>
                         <span className="text-xs text-muted-foreground truncate max-w-[200px] sm:max-w-xs">{post.user.headline || post.company.name}</span>
                         <div className="flex items-center text-[11px] text-muted-foreground mt-0.5">
-                            <span>{formatDate(post.created_at)}</span>
+                            <span>{formatRelativeDate(post.created_at)}</span>
                             <span className="mx-1">•</span>
                             <span>Public</span>
                         </div>
@@ -145,16 +102,17 @@ export default function PostCard({ post }: Props) {
                 {post.image_paths && post.image_paths.length > 0 && (
                     <div className={`mt-3 grid gap-1 rounded-xl overflow-hidden border border-border/50 ${
                         post.image_paths.length === 1 ? 'grid-cols-1' :
-                        post.image_paths.length === 2 ? 'grid-cols-2 aspect-[2/1]' :
-                        post.image_paths.length === 3 ? 'grid-cols-3 aspect-[3/1.5]' :
-                        'grid-cols-2 aspect-square'
+                        post.image_paths.length === 2 ? 'grid-cols-2' :
+                        'grid-cols-2'
                     }`}>
                         {post.image_paths.map((imagePath, index) => (
-                            <div key={index} className="relative w-full h-full bg-muted">
+                            <div key={index} className="bg-muted overflow-hidden">
                                 <img
-                                    src={`/storage/${imagePath}`}
+                                    src={storageUrl(imagePath)}
                                     alt={`Post image ${index + 1}`}
-                                    className="absolute inset-0 w-full h-full object-cover cursor-pointer hover:opacity-95 transition-opacity"
+                                    className={`w-full object-cover cursor-pointer hover:opacity-95 transition-opacity ${
+                                        post.image_paths!.length === 1 ? 'max-h-[500px]' : 'max-h-[260px]'
+                                    }`}
                                 />
                             </div>
                         ))}
@@ -214,7 +172,7 @@ export default function PostCard({ post }: Props) {
                 </div>
                 {showComments && (
                     <div className="w-full mt-2 mb-2 px-2 border-t pt-4">
-                        <CommentSection postId={post.id} />
+                        <CommentSection postId={post.id} comments={comments} />
                     </div>
                 )}
             </CardFooter>
