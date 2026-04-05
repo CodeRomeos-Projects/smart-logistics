@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Services\UuidBackfillService;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 
 return new class extends Migration
 {
@@ -51,48 +50,7 @@ return new class extends Migration
             }
         }
 
-        $this->backfill();
-    }
-
-    private function backfill(): void
-    {
-        $fillUsersCompanies = function (string $table, string $prefix): void {
-            if (! Schema::hasTable($table) || ! Schema::hasColumn($table, 'uuid')) {
-                return;
-            }
-            $q = DB::table($table)->where(function ($q) {
-                $q->whereNull('uuid')->orWhere('uuid', '=', '');
-            });
-            foreach ($q->get() as $row) {
-                $uuid = (string) Str::uuid();
-                $pk = null;
-                do {
-                    $pk = $prefix.'-'.strtoupper(Str::random(8));
-                } while (DB::table($table)->where('public_key', $pk)->exists());
-                DB::table($table)->where('id', $row->id)->update([
-                    'uuid' => $uuid,
-                    'public_key' => $pk,
-                ]);
-            }
-        };
-
-        $fillUuidOnly = function (string $table): void {
-            if (! Schema::hasTable($table) || ! Schema::hasColumn($table, 'uuid')) {
-                return;
-            }
-            $q = DB::table($table)->where(function ($q) {
-                $q->whereNull('uuid')->orWhere('uuid', '=', '');
-            });
-            foreach ($q->get() as $row) {
-                DB::table($table)->where('id', $row->id)->update(['uuid' => (string) Str::uuid()]);
-            }
-        };
-
-        $fillUsersCompanies('users', 'USR');
-        $fillUsersCompanies('companies', 'CMP');
-        foreach (['chats', 'deals', 'network_posts', 'vessels', 'payments', 'messages', 'company_members', 'company_ownership_transfers'] as $t) {
-            $fillUuidOnly($t);
-        }
+        UuidBackfillService::backfill();
     }
 
     public function down(): void
