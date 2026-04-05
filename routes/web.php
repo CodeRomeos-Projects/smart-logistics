@@ -14,10 +14,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('dashboard.analytics');
 
     // Network Posts
-    Route::get('network', [\App\Http\Controllers\NetworkPostController::class, 'index'])->name('network.index');
     Route::post('network/posts', [\App\Http\Controllers\NetworkPostController::class, 'store'])->name('network.posts.store');
     Route::post('network/posts/{id}/like', [\App\Http\Controllers\NetworkPostController::class, 'like'])->name('network.posts.like');
     Route::post('network/posts/{id}/comment', [\App\Http\Controllers\NetworkPostController::class, 'comment'])->name('network.posts.comment');
+    Route::post('network/posts/{id}/share', [\App\Http\Controllers\NetworkPostController::class, 'share'])->name('network.posts.share');
+
+    // Profile & Following
+    Route::get('profile/{id?}', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
+    Route::post('profile/update', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::post('users/{id}/follow', [\App\Http\Controllers\FollowController::class, 'toggle'])->name('users.follow');
 
     // Deals
     Route::resource('deals', \App\Http\Controllers\DealController::class);

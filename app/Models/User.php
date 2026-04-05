@@ -28,6 +28,10 @@ class User extends Authenticatable
 		'last_login_at',
 		'login_count',
 		'device_info',
+        'avatar_path',
+        'cover_path',
+        'headline',
+        'bio',
 	];
 
 	/**
@@ -85,4 +89,19 @@ class User extends Authenticatable
 	{
 		return $this->user_type === 'gpgo';
 	}
+
+    public function followers()
+    {
+        return $this->belongsToMany(User::class, 'follows', 'following_id', 'follower_id')->withTimestamps();
+    }
+
+    public function following()
+    {
+        return $this->belongsToMany(User::class, 'follows', 'follower_id', 'following_id')->withTimestamps();
+    }
+
+    public function isFollowing(User $user): bool
+    {
+        return $this->following()->where('following_id', $user->id)->exists();
+    }
 }

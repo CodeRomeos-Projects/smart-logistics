@@ -67,5 +67,15 @@ class NetworkPostRepository
         ]);
         $post->increment('comments_count');
     }
+
+    public function share(NetworkPost $post, User $user, ?string $comment = null): void
+    {
+        $post->interactions()->create([
+            'user_id' => $user->id,
+            'interaction_type' => 'share',
+            'comment_text' => $comment,
+        ]);
+        $post->increment('shares_count');
+    }
 }
 

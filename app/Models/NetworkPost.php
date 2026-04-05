@@ -20,6 +20,7 @@ class NetworkPost extends Model
         'image_paths',
         'likes_count',
         'comments_count',
+        'shares_count',
     ];
 
     protected $casts = [
@@ -49,5 +50,10 @@ class NetworkPost extends Model
     public function comments(): HasMany
     {
         return $this->interactions()->where('interaction_type', 'comment');
+    }
+
+    public function shares(): HasMany
+    {
+        return $this->interactions()->where('interaction_type', 'share');
     }
 }

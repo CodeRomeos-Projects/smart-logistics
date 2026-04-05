@@ -22,20 +22,13 @@ class NetworkPostController extends Controller
     ) {
     }
 
-    public function index(): Response
-    {
-        $posts = $this->repository->getFeed(Auth::user()->company)->load(['interactions.user']);
 
-        return Inertia::render('network/index', [
-            'posts' => NetworkPostResource::collection($posts),
-        ]);
-    }
 
     public function store(CreatePostRequest $request): RedirectResponse
     {
         $post = $this->createPostAction->execute(Auth::user(), $request->validated());
 
-        return redirect()->route('network.index')
+        return redirect()->back()
             ->with('success', 'Post created successfully');
     }
 
@@ -53,6 +46,14 @@ class NetworkPostController extends Controller
 
         $post = \App\Models\NetworkPost::findOrFail($id);
         $this->repository->comment($post, Auth::user(), $request->input('comment'));
+
+        return response()->json(['success' => true]);
+    }
+
+    public function share(int $id, \Illuminate\Http\Request $request): JsonResponse
+    {
+        $post = \App\Models\NetworkPost::findOrFail($id);
+        $this->repository->share($post, Auth::user(), $request->input('comment'));
 
         return response()->json(['success' => true]);
     }

@@ -1,117 +1,134 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { BarChart3, TrendingUp, Package, DollarSign } from 'lucide-react';
+import PostForm from '@/components/network/post-form';
+import PostCard from '@/components/network/post-card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
+type NetworkPost = {
+    id: number;
+    content: string;
+    image_paths: string[] | null;
+    likes_count: number;
+    comments_count: number;
+    shares_count: number;
+    user: {
+        id: number;
+        name: string;
+        avatar_path?: string;
+        headline?: string;
+    };
+    company: {
+        id: number;
+        name: string;
+    };
+    created_at: string;
+    interactions?: NetworkPostInteraction[];
+};
+
+type NetworkPostInteraction = {
+    id: number;
+    interaction_type: 'like' | 'comment' | 'share';
+    comment_text?: string;
+    user: {
+        id: number;
+        name: string;
+    };
+    created_at: string;
+};
+
+type Props = {
+    posts: {
+        data: NetworkPost[];
+    };
+};
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Dashboard',
+        title: 'Feed',
         href: '/dashboard',
     },
 ];
 
-export default function DashboardIndex() {
+export default function DashboardIndex({ posts }: Props) {
+    const { auth } = usePage().props as any;
+    const user = auth.user;
+    const postsList = posts.data;
+
+    const getUserInitials = (name: string) => {
+        return name
+            .split(' ')
+            .map((n) => n[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2);
+    };
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-                <div className="mx-auto w-full max-w-6xl space-y-6">
-                    {/* Header */}
-                    <div>
-                        <h1 className="text-2xl font-bold">Dashboard</h1>
-                        <p className="text-muted-foreground">Overview of your business activities</p>
-                    </div>
-
-                    {/* Quick Actions */}
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                        <Link href={route('deals.index')}>
-                            <Card className="cursor-pointer transition-colors hover:bg-accent/50">
-                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                    <CardTitle className="text-sm font-medium">Deals</CardTitle>
-                                    <BarChart3 className="h-4 w-4 text-muted-foreground" />
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-2xl font-bold">View Deals</div>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        Manage your deals and transactions
-                                    </p>
-                                </CardContent>
-                            </Card>
-                        </Link>
-
-                        <Link href={route('stock.index')}>
-                            <Card className="cursor-pointer transition-colors hover:bg-accent/50">
-                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                    <CardTitle className="text-sm font-medium">Stock</CardTitle>
-                                    <Package className="h-4 w-4 text-muted-foreground" />
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-2xl font-bold">View Stock</div>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        Track stock and lifting records
-                                    </p>
-                                </CardContent>
-                            </Card>
-                        </Link>
-
-                        <Link href={route('payments.index')}>
-                            <Card className="cursor-pointer transition-colors hover:bg-accent/50">
-                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                    <CardTitle className="text-sm font-medium">Payments</CardTitle>
-                                    <DollarSign className="h-4 w-4 text-muted-foreground" />
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-2xl font-bold">View Payments</div>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        Manage payment status
-                                    </p>
-                                </CardContent>
-                            </Card>
-                        </Link>
-
-                        <Link href="/dashboard/analytics">
-                            <Card className="cursor-pointer transition-colors hover:bg-accent/50">
-                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                    <CardTitle className="text-sm font-medium">Analytics</CardTitle>
-                                    <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-2xl font-bold">View Analytics</div>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        Detailed insights and reports
-                                    </p>
-                                </CardContent>
-                            </Card>
-                        </Link>
-                    </div>
-
-                    {/* Welcome Message */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Welcome to Smart Logistics</CardTitle>
-                            <CardDescription>
-                                Your comprehensive logistics management platform
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="space-y-2">
-                                <p className="text-sm text-muted-foreground">
-                                    Get started by exploring the different sections:
-                                </p>
-                                <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground ml-4">
-                                    <li>Create and manage deals</li>
-                                    <li>Track stock and lifting records</li>
-                                    <li>Monitor payments and transactions</li>
-                                    <li>View detailed analytics and insights</li>
-                                </ul>
+            <Head title="Feed" />
+            <div className="flex h-full flex-1 justify-center gap-6 p-4 md:p-6 lg:p-8">
+                
+                {/* Left Column: Mini Profile */}
+                <div className="hidden lg:block w-64 flex-shrink-0 space-y-4">
+                    <Card className="overflow-hidden bg-card/60 backdrop-blur border-border/50">
+                        <div className="h-16 bg-muted relative">
+                            {user.cover_path && (
+                                <img src={`/storage/${user.cover_path}`} className="absolute inset-0 w-full h-full object-cover" alt="Cover" />
+                            )}
+                        </div>
+                        <CardContent className="p-4 pt-0 text-center relative">
+                            <Avatar className="w-16 h-16 border-4 border-background absolute -top-8 left-1/2 -translate-x-1/2">
+                                <AvatarImage src={user.avatar_path ? `/storage/${user.avatar_path}` : undefined} />
+                                <AvatarFallback>{getUserInitials(user.name)}</AvatarFallback>
+                            </Avatar>
+                            <div className="mt-10">
+                                <h3 className="font-semibold text-lg">{user.name}</h3>
+                                <p className="text-xs text-muted-foreground">{user.headline || 'Add a headline'}</p>
                             </div>
                         </CardContent>
                     </Card>
                 </div>
+
+                {/* Middle Column: Main Feed */}
+                <div className="w-full max-w-2xl space-y-6">
+                    <PostForm />
+                    <div className="space-y-6">
+                        {postsList.length === 0 ? (
+                            <Card className="p-8 text-center text-muted-foreground">
+                                <p>No posts yet. Be the first to share something!</p>
+                            </Card>
+                        ) : (
+                            postsList.map((post) => <PostCard key={post.id} post={post} />)
+                        )}
+                    </div>
+                </div>
+
+                {/* Right Column: Trending / News */}
+                <div className="hidden xl:block w-80 flex-shrink-0 space-y-4">
+                    <Card className="bg-card/60 backdrop-blur border-border/50">
+                        <CardHeader>
+                            <CardTitle className="text-sm font-semibold">Industry News</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-1">
+                                <p className="text-sm font-medium leading-none">Coal imports hit a new high</p>
+                                <p className="text-xs text-muted-foreground">Top news • 10,432 readers</p>
+                            </div>
+                            <div className="space-y-1">
+                                <p className="text-sm font-medium leading-none">New shipping regulations</p>
+                                <p className="text-xs text-muted-foreground">Logistics • 8,111 readers</p>
+                            </div>
+                            <div className="space-y-1">
+                                <p className="text-sm font-medium leading-none">Timber demand surging globally</p>
+                                <p className="text-xs text-muted-foreground">Market • 5,821 readers</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+
             </div>
         </AppLayout>
     );
 }
-
