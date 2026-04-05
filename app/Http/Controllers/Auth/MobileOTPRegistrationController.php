@@ -135,6 +135,7 @@ class MobileOTPRegistrationController extends Controller
 			$user = User::create([
 				'name' => $registration['name'],
 				'phone' => $registration['phone'],
+				'email' => $registration['company_email'],
 				'password' => Hash::make(Str::random(16)), // Generate a random password
 				'company_id' => $company->id,
 				'user_type' => $registration['user_type'] ?? 'end_user',
