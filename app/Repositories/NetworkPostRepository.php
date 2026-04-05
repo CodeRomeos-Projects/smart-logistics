@@ -21,17 +21,11 @@ class NetworkPostRepository
         ]);
     }
 
-    public function getFeed(Company $company, int $limit = 20): Collection
+    public function getFeed(User $user, int $limit = 30): Collection
     {
-        // Get posts from connected companies and own company
-        $connectedCompanyIds = \App\Models\Connection::where('company_id', $company->id)
-            ->where('status', 'active')
-            ->pluck('connected_company_id')
-            ->push($company->id)
-            ->unique();
-
-        return NetworkPost::whereIn('company_id', $connectedCompanyIds)
-            ->latest()
+        // For the industry platform MVP, we display a global feed so users can discover and follow each other.
+        // We can later transition this to a 'Following' feed and a separate 'For You' global feed.
+        return NetworkPost::latest()
             ->limit($limit)
             ->with(['user', 'company', 'interactions.user'])
             ->get();

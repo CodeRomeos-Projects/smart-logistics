@@ -22,7 +22,7 @@ class DashboardController extends Controller
 
     public function index(): Response
     {
-        $posts = $this->networkPostRepository->getFeed(Auth::user()->company)->load(['interactions.user']);
+        $posts = $this->networkPostRepository->getFeed(Auth::user())->load(['interactions.user']);
 
         return Inertia::render('Dashboard/Index', [
             'posts' => NetworkPostResource::collection($posts),
