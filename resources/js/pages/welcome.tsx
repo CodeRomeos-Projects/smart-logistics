@@ -58,11 +58,11 @@ const features = [
 ];
 
 export default function Welcome() {
-    const { auth } = usePage<SharedData>().props;
+    const { name, auth } = usePage<SharedData>().props;
 
     return (
         <>
-            <Head title="Smart Logistics">
+            <Head title={name}>
                 <meta
                     name="description"
                     content="Operate deals, stock, payments, and team collaboration in one place — with a professional network built in."
@@ -79,7 +79,7 @@ export default function Welcome() {
                             <div className="bg-primary text-primary-foreground flex h-9 w-9 items-center justify-center rounded-lg shadow-sm">
                                 <Package className="h-5 w-5" />
                             </div>
-                            <span className="text-lg font-semibold tracking-tight">Smart Logistics</span>
+                            <span className="text-lg font-semibold tracking-tight">{name}</span>
                         </div>
                         <nav className="flex items-center gap-2">
                             <AppearanceToggleDropdown />
@@ -193,7 +193,7 @@ export default function Welcome() {
                         <div className="from-primary/15 via-background to-muted/50 rounded-2xl border bg-gradient-to-br p-8 text-center shadow-sm md:p-12">
                             <h3 className="text-2xl font-bold tracking-tight md:text-3xl">Ready to streamline your operations?</h3>
                             <p className="text-muted-foreground mx-auto mt-3 max-w-lg">
-                                Join teams using Smart Logistics for clearer deals, faster communication, and data you can trust.
+                                Join teams using {name} for clearer deals, faster communication, and data you can trust.
                             </p>
                             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                                 {auth.user ? (
@@ -215,7 +215,7 @@ export default function Welcome() {
                     </section>
 
                     <footer className="border-border/60 text-muted-foreground border-t py-8 text-center text-sm">
-                        <p>Smart Logistics — built for teams that move cargo and close deals.</p>
+                        <p>{name} — built for teams that move cargo and close deals.</p>
                     </footer>
                 </main>
             </div>
