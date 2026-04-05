@@ -96,28 +96,35 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        console.log(data);
 
         post(route('register.mobile.send-otp'), {
             forceFormData: true, // Required for file upload
         });
     };
 
-    const handleCompanyChange = useCallback((companyName: string, companyId: number | null, isNew: boolean) => {
-        setIsNewCompany(isNew);
-        setData((prevData) => ({
-            ...prevData,
-            company_name: companyName,
-            company_id: companyId,
-            company_is_new: isNew,
-        }));
-    }, [setData]);
+    const handleCompanyChange = useCallback(
+        (companyName: string, companyId: number | null, isNew: boolean) => {
+            setIsNewCompany(isNew);
+            setData((prevData) => ({
+                ...prevData,
+                company_name: companyName,
+                company_id: companyId,
+                company_is_new: isNew,
+            }));
+        },
+        [setData],
+    );
 
-    const handleLocationChange = useCallback((location: { country_id: number; state_id: number; city_id: number }) => {
-        setData((data) => ({
-            ...data,
-            ...location,
-        }));
-    }, [setData]);
+    const handleLocationChange = useCallback(
+        (location: { country_id: number; state_id: number; city_id: number }) => {
+            setData((data) => ({
+                ...data,
+                ...location,
+            }));
+        },
+        [setData],
+    );
 
     const handleCompanyDataChange = useCallback(
         (key: keyof RegisterForm, value: string | number | File | null) => {
@@ -189,7 +196,7 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
                     disabled={processing}
                 />
             ) : (
-                <div className="flex justify-end mt-[-1rem]">
+                <div className="mt-[-1rem] flex justify-end">
                     <button
                         type="button"
                         onClick={() => handleCompanyChange('', null, false)}
@@ -214,9 +221,7 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
                         className={errors.designation ? 'border-red-500' : ''}
                     />
                     <InputError message={errors.designation} />
-                    <p className="text-xs text-muted-foreground">
-                        Your designation in the company (required for approval)
-                    </p>
+                    <p className="text-muted-foreground text-xs">Your designation in the company (required for approval)</p>
                 </div>
             )}
 

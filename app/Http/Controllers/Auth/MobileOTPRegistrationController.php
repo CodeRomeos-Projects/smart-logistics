@@ -34,7 +34,7 @@ class MobileOTPRegistrationController extends Controller
 
 		return Inertia::render('auth/register-mobile', [
 			'companyCategories' => CompanyCategory::all(),
-			'countries' => Country::all(),
+			'countries' => Country::where('iso3', 'IND')->get(),
 			'states' => $india ? State::where('country_id', $india->id)->get() : collect(),
 			'cities' => $india ? City::where('country_id', $india->id)->get() : collect(),
 			'defaultCountry' => $india,
@@ -137,6 +137,7 @@ class MobileOTPRegistrationController extends Controller
 				'phone' => $registration['phone'],
 				'password' => Hash::make(Str::random(16)), // Generate a random password
 				'company_id' => $company->id,
+				'user_type' => $registration['user_type'] ?? 'end_user',
 			]);
 
 			session()->forget('registration');

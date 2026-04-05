@@ -18,8 +18,7 @@ class RegisteredUserController extends Controller
 {
 	public function __construct(
 		private RegisterUserAction $registerUserAction
-	) {
-	}
+	) {}
 
 	/**
 	 * Display the registration view.
@@ -30,7 +29,7 @@ class RegisteredUserController extends Controller
 
 		return Inertia::render('auth/register', [
 			'companyCategories' => CompanyCategory::all(),
-			'countries' => Country::all(),
+			'countries' => Country::where('iso3', 'IND')->get(),
 			'states' => $india ? State::where('country_id', $india->id)->get() : collect(),
 			'cities' => $india ? City::where('country_id', $india->id)->get() : collect(),
 			'defaultCountry' => $india,
@@ -44,6 +43,8 @@ class RegisteredUserController extends Controller
 	 */
 	public function store(RegisterRequest $request): RedirectResponse
 	{
+		dump($request->validated());
+		dd($request->all());
 		$user = $this->registerUserAction->execute($request->validated());
 
 		Auth::login($user);
