@@ -37,6 +37,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Payments
     Route::get('payments', [\App\Http\Controllers\PaymentController::class, 'index'])->name('payments.index');
+    Route::post('payments/{payment}/transactions', [\App\Http\Controllers\PaymentController::class, 'storeTransaction'])
+        ->name('payments.transactions.store');
     Route::put('deals/{id}/payment-status', [\App\Http\Controllers\PaymentController::class, 'updateStatus'])->name('payments.update-status');
 
     // Stock
@@ -46,12 +48,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('stock/lifting', [\App\Http\Controllers\StockController::class, 'lifting'])->name('stock.lifting');
     Route::post('stock/lifting/adjust', [\App\Http\Controllers\StockController::class, 'adjustLifting'])->name('stock.lifting.adjust');
 
-    // Chat
+    // Chat (specific routes before chat/{id})
     Route::get('chat', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
     Route::post('chat', [\App\Http\Controllers\ChatController::class, 'store'])->name('chat.store');
+    Route::get('chat/{id}/search', [\App\Http\Controllers\ChatController::class, 'search'])->name('chat.search');
     Route::get('chat/{id}', [\App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
     Route::post('chat/{id}/messages', [\App\Http\Controllers\ChatController::class, 'sendMessage'])->name('chat.messages.store');
     Route::post('chat/messages/{id}/pin', [\App\Http\Controllers\ChatController::class, 'pinMessage'])->name('chat.messages.pin');
+    Route::post('chat/messages/{id}/reminder', [\App\Http\Controllers\ChatController::class, 'setReminder'])->name('chat.messages.reminder');
 
     // Team Management
     Route::get('team', [\App\Http\Controllers\TeamController::class, 'index'])->name('team.index');

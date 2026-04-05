@@ -17,6 +17,7 @@ use App\Repositories\MessageRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -38,7 +39,7 @@ class ChatController extends Controller
 
         $chats = $this->chatRepository->getUserChats(Auth::user(), $type);
 
-        return Inertia::render('chat/index', [
+        return Inertia::render('Chat/Index', [
             'chats' => ChatResource::collection($chats),
             'activeTab' => $type,
         ]);
@@ -48,8 +49,16 @@ class ChatController extends Controller
     {
         $request->validate([
             'chat_type' => 'required|in:group,personal,broadcast',
-            'name' => 'required_if:chat_type,group|string|max:255',
-            'participants' => 'required|array|min:1',
+            'name' => 'required_if:chat_type,group|string|max:255|nullable',
+            'participants' => [
+                'required',
+                'array',
+                Rule::when(
+                    $request->input('chat_type') === 'personal',
+                    ['size:1'],
+                    ['min:1']
+                ),
+            ],
             'participants.*' => 'exists:users,id',
         ]);
 
@@ -85,7 +94,7 @@ class ChatController extends Controller
             ->latest('pinned_at')
             ->get();
 
-        return Inertia::render('chat/room', [
+        return Inertia::render('Chat/Room', [
             'chat' => new ChatResource($chat),
             'messages' => MessageResource::collection($messages),
             'pinnedMessages' => MessageResource::collection($pinnedMessages),

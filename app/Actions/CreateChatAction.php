@@ -25,12 +25,10 @@ class CreateChatAction
                 'created_by' => $user->id,
             ]);
 
-            // Add participants
             $participants = $data['participants'] ?? [];
 
             if ($type === 'personal' && count($participants) === 1) {
-                // Personal chat - add both users
-                $otherUser = \App\Models\User::findOrFail($participants[0]);
+                $otherUser = User::findOrFail($participants[0]);
                 $chat->participants()->createMany([
                     [
                         'user_id' => $user->id,
@@ -44,13 +42,44 @@ class CreateChatAction
                     ],
                 ]);
             } elseif ($type === 'group') {
-                // Group chat - add all participants
+                $seen = [];
+                $chat->participants()->create([
+                    'user_id' => $user->id,
+                    'company_id' => $user->company_id,
+                    'role' => 'admin',
+                ]);
+                $seen[$user->id] = true;
+
                 foreach ($participants as $participantId) {
-                    $participant = \App\Models\User::findOrFail($participantId);
+                    $pid = (int) $participantId;
+                    if (isset($seen[$pid])) {
+                        continue;
+                    }
+                    $participant = User::findOrFail($pid);
                     $chat->participants()->create([
                         'user_id' => $participant->id,
                         'company_id' => $participant->company_id,
-                        'role' => $participant->id === $user->id ? 'admin' : 'member',
+                        'role' => 'member',
+                    ]);
+                    $seen[$pid] = true;
+                }
+            } elseif ($type === 'broadcast') {
+                $chat->participants()->create([
+                    'user_id' => $user->id,
+                    'company_id' => $user->company_id,
+                    'role' => 'admin',
+                ]);
+
+                foreach ($participants as $participantId) {
+                    $pid = (int) $participantId;
+                    if ($pid === $user->id) {
+                        continue;
+                    }
+                    $participant = User::findOrFail($pid);
+                    $chat->participants()->create([
+                        'user_id' => $participant->id,
+                        'company_id' => $participant->company_id,
+                        'role' => 'member',
                     ]);
                 }
             }
@@ -59,4 +88,3 @@ class CreateChatAction
         });
     }
 }
-

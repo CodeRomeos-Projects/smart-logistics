@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\RecordPaymentTransactionAction;
 use App\Actions\SetPaymentStatusAction;
+use App\Http\Requests\StorePaymentTransactionRequest;
 use App\Http\Resources\PaymentResource;
 use App\Models\Deal;
+use App\Models\Payment;
 use App\Repositories\PaymentRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +21,7 @@ class PaymentController extends Controller
 {
     public function __construct(
         private SetPaymentStatusAction $setPaymentStatusAction,
+        private RecordPaymentTransactionAction $recordPaymentTransactionAction,
         private PaymentRepository $paymentRepository
     ) {
     }
@@ -44,5 +48,13 @@ class PaymentController extends Controller
         );
 
         return redirect()->back()->with('success', 'Payment status updated');
+    }
+
+    public function storeTransaction(StorePaymentTransactionRequest $request, int $payment): RedirectResponse
+    {
+        $model = Payment::findOrFail($payment);
+        $this->recordPaymentTransactionAction->execute($model, Auth::user(), $request->validated());
+
+        return redirect()->back()->with('success', 'Transaction recorded');
     }
 }

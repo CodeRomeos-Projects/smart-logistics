@@ -1,9 +1,10 @@
-import { useForm } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { FormEventHandler, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Paperclip, Send, X } from 'lucide-react';
+import { getCsrfToken } from '@/lib/csrf';
 
 type Props = {
     chatId: number;
@@ -11,11 +12,10 @@ type Props = {
 };
 
 export default function MessageInput({ chatId, onMessageSent }: Props) {
-    const { data, setData, post, processing, reset, errors } = useForm({
-        content: '',
-        media: null as File | null,
-        deal_reference_id: null as number | null,
-    });
+    const [content, setContent] = useState('');
+    const [media, setMedia] = useState<File | null>(null);
+    const [processing, setProcessing] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     const [mediaPreview, setMediaPreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -24,7 +24,7 @@ export default function MessageInput({ chatId, onMessageSent }: Props) {
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            setData('media', file);
+            setMedia(file);
             if (file.type.startsWith('image/')) {
                 const reader = new FileReader();
                 reader.onloadend = () => {
@@ -38,40 +38,72 @@ export default function MessageInput({ chatId, onMessageSent }: Props) {
     };
 
     const removeMedia = () => {
-        setData('media', null);
+        setMedia(null);
         setMediaPreview(null);
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
     };
 
-    const submit: FormEventHandler = (e) => {
+    const submit: FormEventHandler = async (e) => {
         e.preventDefault();
-        if (!data.content && !data.media) return;
+        if (!content.trim() && !media) return;
 
-        post(route('chat.messages.store', chatId), {
-            forceFormData: true,
-            onSuccess: () => {
-                reset();
-                setMediaPreview(null);
-                if (fileInputRef.current) {
-                    fileInputRef.current.value = '';
-                }
-                onMessageSent?.();
-            },
-        });
+        setProcessing(true);
+        setError(null);
+
+        const formData = new FormData();
+        if (content.trim()) {
+            formData.append('content', content.trim());
+        }
+        if (media) {
+            formData.append('media', media);
+        }
+        try {
+            const response = await fetch(route('chat.messages.store', chatId), {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                },
+                body: formData,
+            });
+
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                setError((body as { message?: string }).message || 'Failed to send message');
+                return;
+            }
+
+            setContent('');
+            setMedia(null);
+            setMediaPreview(null);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+            router.reload({
+                only: ['messages', 'pinnedMessages', 'chat'],
+            });
+            onMessageSent?.();
+        } catch {
+            setError('Failed to send message');
+        } finally {
+            setProcessing(false);
+        }
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
-            submit(e as any);
+            void submit(e as unknown as React.FormEvent<HTMLFormElement>);
         }
     };
 
     return (
         <div className="border-t bg-background p-4">
             <form onSubmit={submit} className="space-y-2">
+                {error && <p className="text-sm text-destructive">{error}</p>}
                 {mediaPreview && (
                     <div className="relative inline-block">
                         <img
@@ -95,17 +127,13 @@ export default function MessageInput({ chatId, onMessageSent }: Props) {
                     <div className="flex-1">
                         <Textarea
                             ref={textareaRef}
-                            value={data.content}
-                            onChange={(e) => setData('content', e.target.value)}
+                            value={content}
+                            onChange={(e) => setContent(e.target.value)}
                             onKeyDown={handleKeyDown}
                             placeholder="Type a message..."
                             rows={1}
                             className="resize-none"
-                            aria-invalid={errors.content ? 'true' : 'false'}
                         />
-                        {errors.content && (
-                            <p className="mt-1 text-sm text-destructive">{errors.content}</p>
-                        )}
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -126,7 +154,7 @@ export default function MessageInput({ chatId, onMessageSent }: Props) {
                             <Paperclip className="h-4 w-4" />
                         </Button>
 
-                        <Button type="submit" disabled={processing || (!data.content && !data.media)}>
+                        <Button type="submit" disabled={processing || (!content.trim() && !media)}>
                             <Send className="h-4 w-4" />
                         </Button>
                     </div>
@@ -135,4 +163,3 @@ export default function MessageInput({ chatId, onMessageSent }: Props) {
         </div>
     );
 }
-

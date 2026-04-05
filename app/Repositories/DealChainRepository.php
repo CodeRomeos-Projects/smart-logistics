@@ -46,5 +46,25 @@ class DealChainRepository
             ->get()
             ->pluck('deal');
     }
+
+    /**
+     * Ordered chain rows for a deal (multi-hop visibility).
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, DealChain>
+     */
+    public function getOrderedChainSteps(Deal $deal): \Illuminate\Database\Eloquent\Collection
+    {
+        return DealChain::where('deal_id', $deal->id)
+            ->orderBy('position_in_chain')
+            ->with(['company', 'buyerCompany', 'sellerCompany'])
+            ->get();
+    }
+
+    public function companyCanViewDeal(Deal $deal, int $companyId): bool
+    {
+        return DealChain::where('deal_id', $deal->id)
+            ->where('company_id', $companyId)
+            ->exists();
+    }
 }
 

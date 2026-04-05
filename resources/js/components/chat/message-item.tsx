@@ -1,11 +1,22 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pin, Link as LinkIcon, Image as ImageIcon, FileText } from 'lucide-react';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Pin, Link as LinkIcon, FileText, Bell } from 'lucide-react';
 import { format } from 'date-fns';
 import { useInitials } from '@/hooks/use-initials';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { getCsrfToken } from '@/lib/csrf';
 
 type Message = {
     id: number;
@@ -29,34 +40,68 @@ type Message = {
 type Props = {
     message: Message;
     currentUserId: number;
-    onPin?: () => void;
 };
 
-export default function MessageItem({ message, currentUserId, onPin }: Props) {
+export default function MessageItem({ message, currentUserId }: Props) {
     const getInitials = useInitials();
     const isOwnMessage = message.user.id === currentUserId;
     const [pinning, setPinning] = useState(false);
+    const [reminderOpen, setReminderOpen] = useState(false);
+    const [reminderAt, setReminderAt] = useState('');
+    const [reminderLoading, setReminderLoading] = useState(false);
+
+    const reloadThread = () => {
+        router.reload({
+            only: ['messages', 'pinnedMessages', 'chat'],
+        });
+    };
 
     const handlePin = async () => {
-        if (pinning) return;
+        if (pinning) {
+            return;
+        }
         setPinning(true);
         try {
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const response = await fetch(route('chat.messages.pin', message.id), {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                    Accept: 'application/json',
                 },
             });
             if (response.ok) {
-                onPin?.();
+                reloadThread();
             }
         } catch (error) {
             console.error('Error pinning message:', error);
         } finally {
             setPinning(false);
+        }
+    };
+
+    const handleReminder = async () => {
+        if (!reminderAt) {
+            return;
+        }
+        setReminderLoading(true);
+        try {
+            const response = await fetch(route('chat.messages.reminder', message.id), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': getCsrfToken(),
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify({ reminder_time: new Date(reminderAt).toISOString() }),
+            });
+            if (response.ok) {
+                setReminderOpen(false);
+                setReminderAt('');
+            }
+        } catch (error) {
+            console.error('Error setting reminder:', error);
+        } finally {
+            setReminderLoading(false);
         }
     };
 
@@ -68,14 +113,19 @@ export default function MessageItem({ message, currentUserId, onPin }: Props) {
                 </AvatarFallback>
             </Avatar>
 
-            <div className={`flex-1 space-y-1 ${isOwnMessage ? 'items-end' : 'items-start'} flex flex-col`}>
+            <div
+                className={`flex-1 space-y-1 ${isOwnMessage ? 'items-end' : 'items-start'} flex flex-col`}
+            >
                 <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">{message.user.name}</span>
                     <span className="text-xs text-muted-foreground">
                         {format(new Date(message.created_at), 'HH:mm')}
                     </span>
                     {message.is_pinned && (
-                        <Badge variant="outline" className="bg-yellow-500/10 text-yellow-700 dark:text-yellow-400">
+                        <Badge
+                            variant="outline"
+                            className="bg-yellow-500/10 text-yellow-700 dark:text-yellow-400"
+                        >
                             <Pin className="mr-1 h-3 w-3" />
                             Pinned
                         </Badge>
@@ -83,7 +133,7 @@ export default function MessageItem({ message, currentUserId, onPin }: Props) {
                 </div>
 
                 <div
-                    className={`rounded-lg px-4 py-2 max-w-[80%] ${
+                    className={`rounded-lg px-4 py-2 max-w-[min(100%,28rem)] ${
                         isOwnMessage
                             ? 'bg-primary text-primary-foreground'
                             : 'bg-muted text-foreground'
@@ -93,12 +143,12 @@ export default function MessageItem({ message, currentUserId, onPin }: Props) {
                         <img
                             src={message.media_url}
                             alt="Message image"
-                            className="max-w-full h-auto rounded mb-2"
+                            className="mb-2 h-auto max-w-full rounded"
                         />
                     )}
 
                     {message.message_type === 'document' && message.media_url && (
-                        <div className="flex items-center gap-2 mb-2">
+                        <div className="mb-2 flex items-center gap-2">
                             <FileText className="h-4 w-4" />
                             <a
                                 href={message.media_url}
@@ -114,7 +164,7 @@ export default function MessageItem({ message, currentUserId, onPin }: Props) {
                     {message.content && <p className="whitespace-pre-wrap break-words">{message.content}</p>}
 
                     {message.deal && (
-                        <div className="mt-2 pt-2 border-t border-current/20">
+                        <div className="mt-2 border-t border-current/20 pt-2">
                             <div className="flex items-center gap-2 text-sm">
                                 <LinkIcon className="h-3 w-3" />
                                 <span>Deal: {message.deal.truck_number}</span>
@@ -123,20 +173,60 @@ export default function MessageItem({ message, currentUserId, onPin }: Props) {
                     )}
                 </div>
 
-                {!isOwnMessage && !message.is_pinned && (
+                <div className="flex flex-wrap gap-1">
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 px-2 text-xs"
-                        onClick={handlePin}
+                        className="h-7 px-2 text-xs"
+                        onClick={() => void handlePin()}
                         disabled={pinning}
                     >
-                        <Pin className="h-3 w-3 mr-1" />
-                        Pin
+                        <Pin className="mr-1 h-3 w-3" />
+                        {message.is_pinned ? 'Unpin' : 'Pin'}
                     </Button>
-                )}
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-xs"
+                        onClick={() => setReminderOpen(true)}
+                    >
+                        <Bell className="mr-1 h-3 w-3" />
+                        Remind
+                    </Button>
+                </div>
             </div>
+
+            <Dialog open={reminderOpen} onOpenChange={setReminderOpen}>
+                <DialogContent className="sm:max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>Set reminder</DialogTitle>
+                        <DialogDescription>
+                            You will be notified at the chosen time (server time).
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-2 py-2">
+                        <Label htmlFor="reminder-time">Date and time</Label>
+                        <Input
+                            id="reminder-time"
+                            type="datetime-local"
+                            value={reminderAt}
+                            onChange={(e) => setReminderAt(e.target.value)}
+                        />
+                    </div>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onClick={() => setReminderOpen(false)}>
+                            Cancel
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={!reminderAt || reminderLoading}
+                            onClick={() => void handleReminder()}
+                        >
+                            {reminderLoading ? 'Saving…' : 'Save'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
-

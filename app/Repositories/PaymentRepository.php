@@ -33,7 +33,7 @@ class PaymentRepository
             $query->where('payment_status', $filters['status']);
         }
 
-        return $query->with(['deal', 'buyerCompany', 'sellerCompany'])->latest()->get();
+        return $query->with(['deal', 'buyerCompany', 'sellerCompany', 'transactions.createdBy'])->latest()->get();
     }
 
     public function getOverdue(Company $company): Collection

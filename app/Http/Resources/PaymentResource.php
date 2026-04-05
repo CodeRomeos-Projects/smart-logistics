@@ -29,7 +29,9 @@ class PaymentResource extends JsonResource
                 'id' => $this->sellerCompany->id,
                 'name' => $this->sellerCompany->name,
             ],
-            'transactions' => $this->whenLoaded('transactions'),
+            'transactions' => $this->whenLoaded('transactions', function () {
+                return PaymentTransactionResource::collection($this->transactions);
+            }),
             'created_at' => $this->created_at,
         ];
     }

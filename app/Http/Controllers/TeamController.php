@@ -40,7 +40,7 @@ class TeamController extends Controller
             ->with(['fromUser', 'toUser'])
             ->get();
 
-        return Inertia::render('team/index', [
+        return Inertia::render('Team/Index', [
             'members' => $members,
             'pendingMembers' => $pendingMembers,
             'pendingTransfers' => $pendingTransfers,

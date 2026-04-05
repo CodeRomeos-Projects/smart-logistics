@@ -7,7 +7,6 @@ namespace App\Actions;
 use App\Models\Company;
 use App\Models\Deal;
 use App\Repositories\DealChainRepository;
-use Illuminate\Database\Eloquent\Collection;
 
 class GetDealChainAction
 {
@@ -16,31 +15,47 @@ class GetDealChainAction
     ) {
     }
 
-    public function execute(Deal $deal, Company $company): ?Deal
+    /**
+     * Structured chain for API / Inertia consumers.
+     *
+     * @return array<string, mixed>|null null if company cannot view this deal
+     */
+    public function buildChainResponse(Deal $deal, Company $company): ?array
     {
-        // Get visible deals for company
-        $visibleDeals = $this->chainRepository->getVisibleDeals($company->id);
-
-        // Find the deal in visible deals (limited visibility)
-        $visibleDeal = $visibleDeals->firstWhere('id', $deal->id);
-
-        if (!$visibleDeal) {
-            return null; // Company doesn't have access
+        if (!$this->chainRepository->companyCanViewDeal($deal, $company->id)) {
+            return null;
         }
 
-        // Return deal with limited visibility (only direct buyer/seller)
-        return $visibleDeal;
-    }
+        $deal->loadMissing(['vessel']);
 
-    public function getChainForCompany(Deal $deal, Company $company): Collection
-    {
-        // Get all chain entries for this deal
-        $chainEntries = \App\Models\DealChain::where('deal_id', $deal->id)
-            ->where('company_id', $company->id)
-            ->with(['buyerCompany', 'sellerCompany'])
-            ->get();
+        $steps = $this->chainRepository->getOrderedChainSteps($deal);
 
-        return $chainEntries;
+        return [
+            'deal_id' => $deal->id,
+            'truck_number' => $deal->truck_number,
+            'vessel' => [
+                'id' => $deal->vessel->id,
+                'name' => $deal->vessel->name,
+            ],
+            'steps' => $steps->map(function ($row) {
+                return [
+                    'position' => $row->position_in_chain,
+                    'company' => $row->company ? [
+                        'id' => $row->company->id,
+                        'name' => $row->company->name,
+                    ] : null,
+                    'buyer_company' => $row->buyerCompany ? [
+                        'id' => $row->buyerCompany->id,
+                        'name' => $row->buyerCompany->name,
+                    ] : null,
+                    'seller_company' => $row->sellerCompany ? [
+                        'id' => $row->sellerCompany->id,
+                        'name' => $row->sellerCompany->name,
+                    ] : null,
+                    'visible_to_buyer' => $row->visible_to_buyer,
+                    'visible_to_seller' => $row->visible_to_seller,
+                ];
+            })->values()->all(),
+        ];
     }
 }
-

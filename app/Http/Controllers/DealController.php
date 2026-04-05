@@ -8,6 +8,7 @@ use App\Actions\CreateDealAction;
 use App\Actions\SetConfirmationStatusAction;
 use App\Http\Requests\CreateDealRequest;
 use App\Http\Resources\DealResource;
+use App\Actions\GetDealChainAction;
 use App\Repositories\DealChainRepository;
 use App\Repositories\DealRepository;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,8 @@ class DealController extends Controller
         private CreateDealAction $createDealAction,
         private DealRepository $dealRepository,
         private DealChainRepository $chainRepository,
-        private SetConfirmationStatusAction $setConfirmationStatusAction
+        private SetConfirmationStatusAction $setConfirmationStatusAction,
+        private GetDealChainAction $getDealChainAction
     ) {
     }
 
@@ -51,7 +53,14 @@ class DealController extends Controller
 
     public function show(int $id): Response
     {
-        $deal = \App\Models\Deal::with(['vessel', 'buyer', 'seller', 'creator', 'documents', 'payments'])
+        $deal = \App\Models\Deal::with([
+            'vessel',
+            'buyer',
+            'seller',
+            'creator',
+            'documents',
+            'payments.transactions.createdBy',
+        ])
             ->findOrFail($id);
 
         // Check access via chain
@@ -70,13 +79,13 @@ class DealController extends Controller
     public function chain(int $id): \Illuminate\Http\JsonResponse
     {
         $deal = \App\Models\Deal::findOrFail($id);
-        $chain = $this->chainRepository->getVisibleDeals(Auth::user()->company_id)
-            ->where('id', $deal->id)
-            ->first();
+        $payload = $this->getDealChainAction->buildChainResponse($deal, Auth::user()->company);
 
-        return response()->json([
-            'chain' => $chain ? new DealResource($chain) : null,
-        ]);
+        if ($payload === null) {
+            abort(403, 'You do not have access to this deal chain');
+        }
+
+        return response()->json($payload);
     }
 
     public function updateConfirmationStatus(\App\Http\Requests\SetConfirmationStatusRequest $request, int $id): RedirectResponse

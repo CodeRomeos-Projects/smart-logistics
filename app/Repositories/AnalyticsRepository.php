@@ -92,7 +92,8 @@ class AnalyticsRepository
             'pending' => $payments->where('payment_status', 'pending')->count(),
             'credit' => $payments->where('payment_status', 'credit')->count(),
             'partial' => $payments->where('payment_status', 'partial')->count(),
-            'overdue' => $payments->filter(fn($p) => $p->isOverdue())->count(),
+            /** Count of payments that are past due (derived; not a DB enum value). */
+            'overdue' => $payments->filter(fn ($p) => $p->isOverdue())->count(),
         ];
     }
 }

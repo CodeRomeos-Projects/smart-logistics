@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { MessageSquare, Users, Broadcast } from 'lucide-react';
+import { MessageSquare, Users, Megaphone } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useInitials } from '@/hooks/use-initials';
 
@@ -39,7 +39,7 @@ type Props = {
 const chatTypeIcons = {
     personal: MessageSquare,
     group: Users,
-    broadcast: Broadcast,
+    broadcast: Megaphone,
 };
 
 const chatTypeColors = {

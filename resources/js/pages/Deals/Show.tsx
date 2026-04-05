@@ -9,6 +9,7 @@ import DocumentUpload from '@/components/deals/document-upload';
 import PaymentStatusSelector from '@/components/deals/payment-status-selector';
 import ConfirmationStatusSelector from '@/components/deals/confirmation-status-selector';
 import DealChainVisualization from '@/components/deals/deal-chain-visualization';
+import PaymentTimeline, { type TimelineTxn } from '@/components/payments/payment-timeline';
 import { format } from 'date-fns';
 
 type Document = {
@@ -26,11 +27,13 @@ type Document = {
 type Payment = {
     id: number;
     amount: number;
-    payment_status: 'paid' | 'pending' | 'partial' | 'overdue';
+    payment_status: 'pending' | 'cleared' | 'credit' | 'partial';
     due_date: string | null;
     payment_date: string | null;
+    remaining_amount: number | null;
     notes: string | null;
     is_overdue: boolean;
+    transactions?: TimelineTxn[] | { data: TimelineTxn[] };
 };
 
 type Deal = {
@@ -91,10 +94,19 @@ const statusColors = {
     hold: 'bg-orange-500/10 text-orange-700 dark:text-orange-400',
     shared: 'bg-blue-500/10 text-blue-700 dark:text-blue-400',
     cancelled: 'bg-red-500/10 text-red-700 dark:text-red-400',
-    paid: 'bg-green-500/10 text-green-700 dark:text-green-400',
+    cleared: 'bg-green-500/10 text-green-700 dark:text-green-400',
+    credit: 'bg-blue-500/10 text-blue-700 dark:text-blue-400',
     partial: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400',
     overdue: 'bg-red-500/10 text-red-700 dark:text-red-400',
 };
+
+function unwrapTxns(p: Payment): TimelineTxn[] {
+    const t = p.transactions;
+    if (!t) {
+        return [];
+    }
+    return Array.isArray(t) ? t : t.data ?? [];
+}
 
 export default function DealsShow({ deal }: Props) {
     const documentsList = deal.documents.data;
@@ -208,6 +220,10 @@ export default function DealsShow({ deal }: Props) {
                             <PaymentStatusSelector
                                 dealId={deal.id}
                                 currentStatus={paymentsList[0]?.payment_status}
+                                defaultAmount={paymentsList[0]?.amount}
+                                defaultDueDate={paymentsList[0]?.due_date}
+                                defaultRemaining={paymentsList[0]?.remaining_amount ?? undefined}
+                                defaultNotes={paymentsList[0]?.notes}
                             />
                         </div>
                     </div>
@@ -298,7 +314,10 @@ export default function DealsShow({ deal }: Props) {
                                                         ₹{payment.amount.toLocaleString()}
                                                     </span>
                                                     <Badge
-                                                        className={statusColors[payment.payment_status]}
+                                                        className={
+                                                            statusColors[payment.payment_status] ??
+                                                            statusColors.pending
+                                                        }
                                                         variant="outline"
                                                     >
                                                         {payment.payment_status}
@@ -318,6 +337,12 @@ export default function DealsShow({ deal }: Props) {
                                                 {payment.notes && (
                                                     <p className="mt-1 text-sm text-muted-foreground">{payment.notes}</p>
                                                 )}
+                                                <div className="mt-3 border-t pt-3">
+                                                    <p className="mb-2 text-xs font-medium text-muted-foreground">
+                                                        Ledger
+                                                    </p>
+                                                    <PaymentTimeline transactions={unwrapTxns(payment)} />
+                                                </div>
                                             </div>
                                         </div>
                                     ))}

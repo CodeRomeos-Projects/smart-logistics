@@ -74,7 +74,7 @@ class StockController extends Controller
             ->latest()
             ->get();
 
-        return Inertia::render('stock/vessel-detail', [
+        return Inertia::render('Stock/VesselDetail', [
             'vessel' => $vessel,
             'stock' => $stock,
             'transactions' => $transactions,
@@ -82,13 +82,9 @@ class StockController extends Controller
         ]);
     }
 
-    public function lifting(): Response
+    public function lifting(): RedirectResponse
     {
-        $liftings = $this->liftingRepository->getByVessel(null, Auth::user()->company_id);
-
-        return Inertia::render('stock/lifting', [
-            'liftings' => LiftingResource::collection($liftings),
-        ]);
+        return redirect()->route('stock.index', ['tab' => 'lifting']);
     }
 
     public function adjustLifting(AdjustLiftingRequest $request): RedirectResponse

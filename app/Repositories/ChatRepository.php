@@ -22,7 +22,14 @@ class ChatRepository
             $q->where('user_id', $user->id);
         })
         ->where('chat_type', $type)
-        ->with(['participants.user', 'participants.company'])
+        ->with([
+            'participants.user',
+            'participants.company',
+            'messages' => function ($q) {
+                $q->latest()->limit(1);
+            },
+            'messages.user',
+        ])
         ->latest()
         ->get();
     }
