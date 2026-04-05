@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Enums\UserType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SendOTPRequest extends FormRequest
 {
@@ -40,6 +42,7 @@ class SendOTPRequest extends FormRequest
             'company_email' => 'required|email|max:255',
             'website' => 'nullable|url|max:255',
             'company_category_id' => 'required|exists:company_categories,id',
+            'user_type' => ['required', Rule::enum(UserType::class)],
         ];
     }
 }

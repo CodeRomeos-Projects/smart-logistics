@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Enums\UserType;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 
 class RegisterRequest extends FormRequest
@@ -28,7 +30,7 @@ class RegisterRequest extends FormRequest
 			'phone' => 'required|string|unique:users,phone',
 			'email' => 'nullable|string|email|max:255|unique:' . User::class,
 			'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
-			'user_type' => 'required|in:end_user,trader',
+			'user_type' => ['required', Rule::enum(UserType::class)],
 			'company_name' => 'required|string|max:255',
 			'company_is_new' => 'required|boolean',
 			'company_id' => 'required_if:company_is_new,false|exists:companies,id',

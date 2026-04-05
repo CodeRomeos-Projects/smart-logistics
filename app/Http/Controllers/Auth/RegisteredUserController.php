@@ -43,12 +43,10 @@ class RegisteredUserController extends Controller
 	 */
 	public function store(RegisterRequest $request): RedirectResponse
 	{
-		dump($request->validated());
-		dd($request->all());
 		$user = $this->registerUserAction->execute($request->validated());
 
 		Auth::login($user);
 
-		return redirect()->intended(route('dashboard', absolute: false));
+		return redirect()->intended(route('dashboard.index', absolute: false));
 	}
 }

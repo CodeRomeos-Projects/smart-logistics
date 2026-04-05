@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserType;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -57,6 +58,7 @@ class User extends Authenticatable
 			'password' => 'hashed',
 			'last_login_at' => 'datetime',
 			'device_info' => 'array',
+			'user_type' => UserType::class,
 		];
 	}
 
@@ -77,17 +79,17 @@ class User extends Authenticatable
 
 	public function isEndUser(): bool
 	{
-		return $this->user_type === 'end_user';
+		return $this->user_type === UserType::EndUser;
 	}
 
 	public function isTrader(): bool
 	{
-		return $this->user_type === 'trader';
+		return $this->user_type === UserType::Trader;
 	}
 
 	public function isGPGO(): bool
 	{
-		return $this->user_type === 'gpgo';
+		return $this->user_type === UserType::Gpgo;
 	}
 
     public function followers()
