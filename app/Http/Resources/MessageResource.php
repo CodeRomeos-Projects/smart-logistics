@@ -23,10 +23,14 @@ class MessageResource extends JsonResource
                 'id' => $this->user->id,
                 'name' => $this->user->name,
             ],
-            'deal' => $this->when($this->deal_reference_id, [
-                'id' => $this->deal->id,
-                'truck_number' => $this->deal->truck_number,
-            ]),
+            // Closure: array must not be built eagerly or PHP evaluates $this->deal->id even when the condition fails.
+            'deal' => $this->when(
+                $this->relationLoaded('deal') && $this->deal !== null,
+                fn () => [
+                    'id' => $this->deal->id,
+                    'truck_number' => $this->deal->truck_number,
+                ]
+            ),
             'created_at' => $this->created_at,
         ];
     }

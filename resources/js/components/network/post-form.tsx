@@ -80,7 +80,7 @@ export default function PostForm() {
                         </Avatar>
                         <div className="w-full flex-1">
                             <Textarea
-                                placeholder="Start a post, share your thoughts..."
+                                placeholder="Click here to start a post, share your thoughts..."
                                 value={data.content}
                                 onChange={(e) => setData('content', e.target.value)}
                                 onFocus={() => setIsFocused(true)}

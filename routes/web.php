@@ -51,6 +51,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Chat (specific routes before chat/{id})
     Route::get('chat', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
     Route::post('chat', [\App\Http\Controllers\ChatController::class, 'store'])->name('chat.store');
+    Route::get('chat/widget/data', [\App\Http\Controllers\ChatController::class, 'widgetData'])->name('chat.widget.data');
+    Route::get('chat/{id}/messages', [\App\Http\Controllers\ChatController::class, 'messagesJson'])
+        ->whereNumber('id')
+        ->name('chat.messages.json');
     Route::get('chat/{id}/search', [\App\Http\Controllers\ChatController::class, 'search'])->name('chat.search');
     Route::get('chat/{id}', [\App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
     Route::post('chat/{id}/messages', [\App\Http\Controllers\ChatController::class, 'sendMessage'])->name('chat.messages.store');

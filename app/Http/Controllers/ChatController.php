@@ -154,4 +154,52 @@ class ChatController extends Controller
             'messages' => MessageResource::collection($messages),
         ]);
     }
+
+    /**
+     * JSON list of chats for the floating widget (same data as Chat index).
+     */
+    public function widgetData(Request $request): JsonResponse
+    {
+        $request->validate([
+            'type' => 'sometimes|in:personal,group,broadcast',
+        ]);
+        $type = $request->input('type', 'personal');
+        $chats = $this->chatRepository->getUserChats(Auth::user(), $type);
+
+        return response()->json([
+            'chats' => ChatResource::collection($chats),
+            'activeTab' => $type,
+        ]);
+    }
+
+    /**
+     * Messages for a chat as JSON (widget + polling without full Inertia reload).
+     */
+    public function messagesJson(int $id): JsonResponse
+    {
+        $chat = Chat::with(['participants.user', 'participants.company'])
+            ->findOrFail($id);
+
+        $isParticipant = $chat->participants()
+            ->where('user_id', Auth::id())
+            ->exists();
+
+        if (! $isParticipant) {
+            abort(403, 'You are not a participant in this chat');
+        }
+
+        $messages = $this->messageRepository->getByChat($chat, 100);
+        $pinnedMessages = Message::query()
+            ->where('chat_id', $chat->id)
+            ->where('is_pinned', true)
+            ->with(['user', 'deal'])
+            ->latest('pinned_at')
+            ->get();
+
+        return response()->json([
+            'chat' => new ChatResource($chat),
+            'messages' => MessageResource::collection($messages),
+            'pinnedMessages' => MessageResource::collection($pinnedMessages),
+        ]);
+    }
 }

@@ -40,9 +40,11 @@ type Message = {
 type Props = {
     message: Message;
     currentUserId: number;
+    /** When set (e.g. chat widget), used instead of Inertia reload after pin. */
+    onThreadReload?: () => void;
 };
 
-export default function MessageItem({ message, currentUserId }: Props) {
+export default function MessageItem({ message, currentUserId, onThreadReload }: Props) {
     const getInitials = useInitials();
     const isOwnMessage = message.user.id === currentUserId;
     const [pinning, setPinning] = useState(false);
@@ -51,6 +53,10 @@ export default function MessageItem({ message, currentUserId }: Props) {
     const [reminderLoading, setReminderLoading] = useState(false);
 
     const reloadThread = () => {
+        if (onThreadReload) {
+            onThreadReload();
+            return;
+        }
         router.reload({
             only: ['messages', 'pinnedMessages', 'chat'],
         });
