@@ -32,7 +32,7 @@ export default function PostCard({ post }: Props) {
         setLikesCount((prev) => (newLiked ? prev + 1 : prev - 1));
 
         router.post(
-            route('network.posts.like', post.id),
+            route('network.posts.like', post.uuid),
             {},
             {
                 preserveScroll: true,
@@ -50,7 +50,7 @@ export default function PostCard({ post }: Props) {
         setSharesCount(prev => prev + 1);
 
         router.post(
-            route('network.posts.share', post.id),
+            route('network.posts.share', post.uuid),
             {},
             {
                 preserveScroll: true,
@@ -65,7 +65,7 @@ export default function PostCard({ post }: Props) {
     return (
         <Card className="bg-card border-border/50 shadow-sm overflow-hidden transition-all duration-200">
             <CardHeader className="p-4 sm:p-5 flex flex-row items-start space-y-0">
-                <Link href={route('profile.show', post.user.id)} className="flex items-center gap-3 flex-1 group">
+                <Link href={route('profile.show', post.user.uuid)} className="flex items-center gap-3 flex-1 group">
                     <Avatar className="h-12 w-12 border border-border/50 group-hover:opacity-90 transition-opacity">
                         <AvatarImage src={storageUrl(post.user.avatar_path)} />
                         <AvatarFallback>{getUserInitials(post.user.name)}</AvatarFallback>
@@ -172,7 +172,7 @@ export default function PostCard({ post }: Props) {
                 </div>
                 {showComments && (
                     <div className="w-full mt-2 mb-2 px-2 border-t pt-4">
-                        <CommentSection postId={post.id} comments={comments} />
+                        <CommentSection postUuid={post.uuid} comments={comments} />
                     </div>
                 )}
             </CardFooter>

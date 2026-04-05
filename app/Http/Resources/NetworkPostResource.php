@@ -12,20 +12,20 @@ class NetworkPostResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'uuid' => $this->uuid,
             'content' => $this->content,
             'image_paths' => $this->image_paths,
             'likes_count' => $this->likes_count,
             'comments_count' => $this->comments_count,
             'shares_count' => $this->shares_count ?? 0,
             'user' => [
-                'id' => $this->user->id,
+                'uuid' => $this->user->uuid,
                 'name' => $this->user->name,
                 'avatar_path' => $this->user->avatar_path,
                 'headline' => $this->user->headline,
             ],
             'company' => [
-                'id' => $this->company->id,
+                'uuid' => $this->company->uuid,
                 'name' => $this->company->name,
             ],
             'created_at' => $this->created_at,

@@ -33,7 +33,7 @@ class RegisterRequest extends FormRequest
 			'user_type' => ['required', Rule::enum(UserType::class)],
 			'company_name' => 'required|string|max:255',
 			'company_is_new' => 'required|boolean',
-			'company_id' => 'required_if:company_is_new,false|exists:companies,id',
+			'company_uuid' => 'required_if:company_is_new,false|exists:companies,uuid',
 			'designation' => 'required_if:company_is_new,false|nullable|string|max:255',
 			'verification_document' => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:5120', // 5MB max
 		];
@@ -61,7 +61,7 @@ class RegisterRequest extends FormRequest
 	{
 		return [
 			'phone.unique' => 'This phone number is already registered.',
-			'company_id.required_if' => 'Please select a company or create a new one.',
+			'company_uuid.required_if' => 'Please select a company or create a new one.',
 		];
 	}
 }

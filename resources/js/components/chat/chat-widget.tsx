@@ -12,34 +12,34 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 type ChatTab = 'personal' | 'group' | 'broadcast';
 
 type Participant = {
-    user: { id: number; name: string };
-    company: { id: number; name: string };
+    user: { uuid: string; name: string };
+    company: { uuid: string; name: string };
     role: string;
 };
 
 type ChatSummary = {
-    id: number;
+    uuid: string;
     chat_type: ChatTab;
     name: string | null;
     participants: Participant[];
     last_message?: {
         content: string | null;
         created_at: string;
-        user: { id: number; name: string };
+        user: { uuid: string; name: string };
     } | null;
     created_at: string;
 };
 
 type MessageRow = {
-    id: number;
+    uuid: string;
     message_type: 'text' | 'image' | 'document' | 'system';
     content: string | null;
     media_path: string | null;
     media_url: string | null;
     is_pinned: boolean;
     pinned_at: string | null;
-    user: { id: number; name: string };
-    deal: { id: number; truck_number: string } | null;
+    user: { uuid: string; name: string };
+    deal: { uuid: string; truck_number: string } | null;
     created_at: string;
 };
 
@@ -60,7 +60,7 @@ export default function ChatWidget() {
     const [tab, setTab] = useState<ChatTab>('personal');
     const [chats, setChats] = useState<ChatSummary[]>([]);
     const [listLoading, setListLoading] = useState(false);
-    const [selectedId, setSelectedId] = useState<number | null>(null);
+    const [selectedChatUuid, setSelectedChatUuid] = useState<string | null>(null);
     const [messages, setMessages] = useState<MessageRow[]>([]);
     const [pinnedMessages, setPinnedMessages] = useState<MessageRow[]>([]);
     const [threadLoading, setThreadLoading] = useState(false);
@@ -90,12 +90,12 @@ export default function ChatWidget() {
     }, [tab, user]);
 
     const loadThread = useCallback(async () => {
-        if (!user || selectedId === null) {
+        if (!user || selectedChatUuid === null) {
             return;
         }
         setThreadLoading(true);
         try {
-            const res = await fetch(route('chat.messages.json', selectedId), {
+            const res = await fetch(route('chat.messages.json', selectedChatUuid), {
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             });
@@ -111,7 +111,7 @@ export default function ChatWidget() {
         } finally {
             setThreadLoading(false);
         }
-    }, [selectedId, user]);
+    }, [selectedChatUuid, user]);
 
     useEffect(() => {
         if (!open || !user) {
@@ -125,14 +125,14 @@ export default function ChatWidget() {
             return;
         }
         void loadThread();
-    }, [open, user, selectedId, loadThread]);
+    }, [open, user, selectedChatUuid, loadThread]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, open, selectedId]);
+    }, [messages, open, selectedChatUuid]);
 
     useEffect(() => {
-        if (!open || selectedId === null) {
+        if (!open || selectedChatUuid === null) {
             if (pollRef.current) {
                 clearInterval(pollRef.current);
                 pollRef.current = null;
@@ -148,7 +148,7 @@ export default function ChatWidget() {
                 pollRef.current = null;
             }
         };
-    }, [open, selectedId, loadThread]);
+    }, [open, selectedChatUuid, loadThread]);
 
     if (!user) {
         return null;
@@ -159,10 +159,16 @@ export default function ChatWidget() {
             return c.name;
         }
         if (c.chat_type === 'personal') {
-            const other = c.participants.find((p) => p.user.id !== user.id);
+            const other = c.participants.find((p) => p.user.uuid !== user.uuid);
             return other?.user.name ?? 'Chat';
         }
         return 'Chat';
+    };
+
+    const handleChatCreated = (chat: { uuid: string }) => {
+        setOpen(true);
+        setSelectedChatUuid(chat.uuid);
+        void loadChats();
     };
 
     return (
@@ -196,7 +202,7 @@ export default function ChatWidget() {
                             </Link>
                         </div>
 
-                        {selectedId === null ? (
+                        {selectedChatUuid === null ? (
                             <div className="flex min-h-0 flex-1 flex-col">
                                 <div className="bg-muted/50 mx-2 mt-2 flex gap-0.5 rounded-lg p-0.5">
                                     {(['personal', 'group', 'broadcast'] as const).map((t) => (
@@ -219,16 +225,16 @@ export default function ChatWidget() {
                                     )}
                                     <ul className="space-y-1">
                                         {chats.map((c) => (
-                                            <li key={c.id}>
+                                            <li key={c.uuid}>
                                                 <button
                                                     type="button"
-                                                    onClick={() => setSelectedId(c.id)}
+                                                    onClick={() => setSelectedChatUuid(c.uuid)}
                                                     className="hover:bg-accent w-full rounded-lg border bg-card px-3 py-2 text-left text-sm transition-colors"
                                                 >
                                                     <div className="font-medium leading-tight">{displayName(c)}</div>
                                                     {c.last_message && (
                                                         <div className="text-muted-foreground mt-0.5 line-clamp-1 text-xs">
-                                                            {c.last_message.user.id === user.id ? 'You: ' : ''}
+                                                            {c.last_message.user.uuid === user.uuid ? 'You: ' : ''}
                                                             {c.last_message.content || 'Media'} ·{' '}
                                                             {formatDistanceToNow(new Date(c.last_message.created_at), { addSuffix: true })}
                                                         </div>
@@ -242,11 +248,11 @@ export default function ChatWidget() {
                         ) : (
                             <div className="flex min-h-0 flex-1 flex-col">
                                 <div className="flex items-center gap-2 border-b px-2 py-1">
-                                    <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => setSelectedId(null)}>
+                                    <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => setSelectedChatUuid(null)}>
                                         ← Back
                                     </Button>
                                     <Link
-                                        href={route('chat.show', selectedId)}
+                                        href={route('chat.show', selectedChatUuid)}
                                         className="text-muted-foreground ml-auto inline-flex items-center gap-1 text-xs hover:underline"
                                     >
                                         Full screen
@@ -257,18 +263,18 @@ export default function ChatWidget() {
                                     {threadLoading && messages.length === 0 && (
                                         <p className="text-muted-foreground text-center text-xs">Loading messages…</p>
                                     )}
-                                    <PinnedMessages pinnedMessages={pinnedMessages} currentUserId={user.id} />
+                                    <PinnedMessages pinnedMessages={pinnedMessages} />
                                     {messages.map((m) => (
                                         <MessageItem
-                                            key={m.id}
+                                            key={m.uuid}
                                             message={m}
-                                            currentUserId={user.id}
+                                            currentUserUuid={user.uuid}
                                             onThreadReload={() => void loadThread()}
                                         />
                                     ))}
                                     <div ref={messagesEndRef} />
                                 </div>
-                                <MessageInput chatId={selectedId} onMessageSent={() => void loadThread()} />
+                                <MessageInput chatUuid={selectedChatUuid} onMessageSent={() => void loadThread()} />
                             </div>
                         )}
                     </div>
@@ -286,7 +292,7 @@ export default function ChatWidget() {
                 </Button>
             </div>
 
-            <NewChatDialog open={newChatOpen} onOpenChange={setNewChatOpen} defaultType="personal" />
+            <NewChatDialog open={newChatOpen} onOpenChange={setNewChatOpen} defaultType="personal" onChatCreated={handleChatCreated} />
         </>
     );
 }

@@ -5,9 +5,8 @@ import { Ship, Calendar, TrendingUp } from 'lucide-react';
 import { format } from 'date-fns';
 
 type VesselStock = {
-    id: number;
     vessel: {
-        id: number;
+        uuid: string;
         name: string;
         arrival_date: string | null;
     };
@@ -31,7 +30,7 @@ export default function VesselCard({ stock }: Props) {
               : 'bg-blue-500';
 
     return (
-        <Link href={route('stock.vessels.show', stock.vessel.id)}>
+        <Link href={route('stock.vessels.show', stock.vessel.uuid)}>
             <Card className="p-4 transition-colors hover:bg-accent/50">
                 <div className="space-y-4">
                     <div className="flex items-start justify-between">

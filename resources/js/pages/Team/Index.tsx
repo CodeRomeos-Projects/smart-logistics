@@ -11,12 +11,12 @@ import { format } from 'date-fns';
 import { ArrowRightLeft, Check, UserPlus, Users, X } from 'lucide-react';
 
 type Member = {
-    id: number;
+    uuid: string;
     role: 'admin' | 'employee';
     designation: string | null;
     status: 'pending' | 'approved' | 'rejected';
     user: {
-        id: number;
+        uuid: string;
         name: string;
         email: string | null;
         phone: string;
@@ -25,13 +25,13 @@ type Member = {
 };
 
 type OwnershipTransfer = {
-    id: number;
+    uuid: string;
     from_user: {
-        id: number;
+        uuid: string;
         name: string;
     };
     to_user: {
-        id: number;
+        uuid: string;
         name: string;
     };
     status: 'pending' | 'completed' | 'rejected';
@@ -47,7 +47,7 @@ type Props = {
     };
     pendingTransfers: OwnershipTransfer[];
     isAdmin: boolean;
-    companyId: number;
+    companyUuid: string;
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -57,14 +57,14 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function TeamIndex({ members, pendingMembers, pendingTransfers, isAdmin, companyId }: Props) {
+export default function TeamIndex({ members, pendingMembers, pendingTransfers, isAdmin, companyUuid }: Props) {
     const { auth } = usePage<SharedData>().props;
     const membersList = members.data;
     const pendingMembersList = pendingMembers.data;
 
-    const handleApproveMember = (memberId: number) => {
+    const handleApproveMember = (memberUuid: string) => {
         router.post(
-            route('team.members.approve', memberId),
+            route('team.members.approve', memberUuid),
             {
                 approve: true,
             },
@@ -75,9 +75,9 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
         );
     };
 
-    const handleRejectMember = (memberId: number) => {
+    const handleRejectMember = (memberUuid: string) => {
         router.post(
-            route('team.members.approve', memberId),
+            route('team.members.approve', memberUuid),
             {
                 approve: false,
             },
@@ -88,9 +88,9 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
         );
     };
 
-    const handleApproveTransfer = (transferId: number) => {
+    const handleApproveTransfer = (transferUuid: string) => {
         router.post(
-            route('team.ownership-transfer.approve', transferId),
+            route('team.ownership-transfer.approve', transferUuid),
             {
                 approve: true,
             },
@@ -101,9 +101,9 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
         );
     };
 
-    const handleRejectTransfer = (transferId: number) => {
+    const handleRejectTransfer = (transferUuid: string) => {
         router.post(
-            route('team.ownership-transfer.approve', transferId),
+            route('team.ownership-transfer.approve', transferUuid),
             {
                 approve: false,
             },
@@ -153,7 +153,7 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
                             ) : (
                                 <div className="grid gap-4 md:grid-cols-2">
                                     {membersList.map((member) => (
-                                        <MemberCard key={member.id} member={member} currentUserId={auth.user.id} isCurrentUserAdmin={isAdmin} />
+                                        <MemberCard key={member.uuid} member={member} currentUserUuid={auth.user.uuid} isCurrentUserAdmin={isAdmin} />
                                     ))}
                                 </div>
                             )}
@@ -169,7 +169,7 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
                                     </CardHeader>
                                     <CardContent className="space-y-4">
                                         {pendingMembersList.map((member) => (
-                                            <div key={member.id} className="flex items-center justify-between rounded-lg border p-4">
+                                            <div key={member.uuid} className="flex items-center justify-between rounded-lg border p-4">
                                                 <div className="flex-1">
                                                     <div className="flex items-center gap-2">
                                                         <span className="font-semibold">{member.user.name}</span>
@@ -182,11 +182,11 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
                                                     </div>
                                                 </div>
                                                 <div className="flex gap-2">
-                                                    <Button size="sm" onClick={() => handleApproveMember(member.id)}>
+                                                    <Button size="sm" onClick={() => handleApproveMember(member.uuid)}>
                                                         <Check className="mr-2 h-4 w-4" />
                                                         Approve
                                                     </Button>
-                                                    <Button size="sm" variant="destructive" onClick={() => handleRejectMember(member.id)}>
+                                                    <Button size="sm" variant="destructive" onClick={() => handleRejectMember(member.uuid)}>
                                                         <X className="mr-2 h-4 w-4" />
                                                         Reject
                                                     </Button>
@@ -208,7 +208,7 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
 
                         {/* Ownership Transfers Tab */}
                         <TabsContent value="transfers" className="space-y-6">
-                            {isAdmin && <OwnershipTransferForm companyId={companyId || 0} />}
+                            {isAdmin && <OwnershipTransferForm companyUuid={companyUuid} />}
 
                             {pendingTransfers.length > 0 && (
                                 <Card>
@@ -218,7 +218,7 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
                                     </CardHeader>
                                     <CardContent className="space-y-4">
                                         {pendingTransfers.map((transfer) => (
-                                            <div key={transfer.id} className="flex items-center justify-between rounded-lg border p-4">
+                                            <div key={transfer.uuid} className="flex items-center justify-between rounded-lg border p-4">
                                                 <div className="flex-1">
                                                     <div className="flex items-center gap-2">
                                                         <span className="font-semibold">{transfer.from_user.name}</span>
@@ -232,11 +232,11 @@ export default function TeamIndex({ members, pendingMembers, pendingTransfers, i
                                                 </div>
                                                 {isAdmin && (
                                                     <div className="flex gap-2">
-                                                        <Button size="sm" onClick={() => handleApproveTransfer(transfer.id)}>
+                                                        <Button size="sm" onClick={() => handleApproveTransfer(transfer.uuid)}>
                                                             <Check className="mr-2 h-4 w-4" />
                                                             Approve
                                                         </Button>
-                                                        <Button size="sm" variant="destructive" onClick={() => handleRejectTransfer(transfer.id)}>
+                                                        <Button size="sm" variant="destructive" onClick={() => handleRejectTransfer(transfer.uuid)}>
                                                             <X className="mr-2 h-4 w-4" />
                                                             Reject
                                                         </Button>

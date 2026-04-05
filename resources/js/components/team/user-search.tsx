@@ -4,34 +4,34 @@ import { Loader2 } from 'lucide-react';
 import { route } from 'ziggy-js';
 
 type User = {
-    id: number;
+    uuid: string;
     name: string;
     email: string | null;
     phone: string;
     company: {
-        id: number;
+        uuid: string;
         name: string;
     };
 };
 
 type Props = {
     value: string;
-    selectedUserId: number | null;
-    onSelect: (userId: number | null, userName: string) => void;
+    selectedUserUuid: string | null;
+    onSelect: (userUuid: string | null, userName: string) => void;
     error?: string;
     disabled?: boolean;
     placeholder?: string;
-    companyId?: number;
+    companyUuid?: string;
 };
 
 export default function UserSearch({
     value,
-    selectedUserId,
+    selectedUserUuid,
     onSelect,
     error,
     disabled,
     placeholder = 'Search user...',
-    companyId,
+    companyUuid,
 }: Props) {
     const [inputValue, setInputValue] = useState(value);
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -64,8 +64,8 @@ export default function UserSearch({
 
         setLoading(true);
         try {
-            const url = companyId
-                ? route('companies.users.search', companyId) + `?q=${encodeURIComponent(query)}`
+            const url = companyUuid
+                ? route('companies.users.search', companyUuid) + `?q=${encodeURIComponent(query)}`
                 : route('users.search') + `?q=${encodeURIComponent(query)}`;
 
             const response = await fetch(url);
@@ -99,7 +99,7 @@ export default function UserSearch({
         setInputValue(user.name);
         setShowSuggestions(false);
         setUsers([]);
-        onSelect(user.id, user.name);
+        onSelect(user.uuid, user.name);
     };
 
     return (
@@ -132,7 +132,7 @@ export default function UserSearch({
                 <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-popover shadow-md">
                     {users.map((user) => (
                         <button
-                            key={user.id}
+                            key={user.uuid}
                             type="button"
                             onClick={() => handleSelectUser(user)}
                             className="w-full px-4 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none"

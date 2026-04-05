@@ -8,21 +8,21 @@ import UserSearch from './user-search';
 import { Loader2 } from 'lucide-react';
 
 type Props = {
-    companyId: number;
+    companyUuid: string;
     onSuccess?: () => void;
 };
 
-export default function OwnershipTransferForm({ companyId, onSuccess }: Props) {
-    const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+export default function OwnershipTransferForm({ companyUuid, onSuccess }: Props) {
+    const [selectedUserUuid, setSelectedUserUuid] = useState<string | null>(null);
     const [searchValue, setSearchValue] = useState('');
 
     const { data, setData, post, processing, errors, reset } = useForm({
-        to_user_id: null as number | null,
+        to_user_uuid: null as string | null,
     });
 
-    const handleUserSelect = (userId: number | null) => {
-        setSelectedUserId(userId);
-        setData('to_user_id', userId);
+    const handleUserSelect = (userUuid: string | null) => {
+        setSelectedUserUuid(userUuid);
+        setData('to_user_uuid', userUuid);
     };
 
     const submit: FormEventHandler = (e) => {
@@ -30,7 +30,7 @@ export default function OwnershipTransferForm({ companyId, onSuccess }: Props) {
         post(route('team.ownership-transfer'), {
             onSuccess: () => {
                 reset();
-                setSelectedUserId(null);
+                setSelectedUserUuid(null);
                 setSearchValue('');
                 onSuccess?.();
             },
@@ -51,22 +51,22 @@ export default function OwnershipTransferForm({ companyId, onSuccess }: Props) {
                         <Label htmlFor="to_user">Transfer To *</Label>
                         <UserSearch
                             value={searchValue}
-                            selectedUserId={selectedUserId}
-                            onSelect={(userId, userName) => {
-                                handleUserSelect(userId);
+                            selectedUserUuid={selectedUserUuid}
+                            onSelect={(userUuid, userName) => {
+                                handleUserSelect(userUuid);
                                 setSearchValue(userName);
                             }}
                             placeholder="Search user by name or phone..."
-                            error={errors.to_user_id}
-                            companyId={companyId}
+                            error={errors.to_user_uuid}
+                            companyUuid={companyUuid}
                         />
-                        {errors.to_user_id && (
-                            <p className="text-sm text-destructive">{errors.to_user_id}</p>
+                        {errors.to_user_uuid && (
+                            <p className="text-sm text-destructive">{errors.to_user_uuid}</p>
                         )}
                     </div>
 
                     <div className="flex justify-end gap-2">
-                        <Button type="submit" disabled={processing || !selectedUserId}>
+                        <Button type="submit" disabled={processing || !selectedUserUuid}>
                             {processing ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

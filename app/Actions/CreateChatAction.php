@@ -27,8 +27,16 @@ class CreateChatAction
 
             $participants = $data['participants'] ?? [];
 
+            $resolve = static function (mixed $key): User {
+                if (is_numeric($key)) {
+                    return User::query()->whereKey((int) $key)->firstOrFail();
+                }
+
+                return User::query()->where('uuid', (string) $key)->firstOrFail();
+            };
+
             if ($type === 'personal' && count($participants) === 1) {
-                $otherUser = User::findOrFail($participants[0]);
+                $otherUser = $resolve($participants[0]);
                 $chat->participants()->createMany([
                     [
                         'user_id' => $user->id,
@@ -50,18 +58,17 @@ class CreateChatAction
                 ]);
                 $seen[$user->id] = true;
 
-                foreach ($participants as $participantId) {
-                    $pid = (int) $participantId;
-                    if (isset($seen[$pid])) {
+                foreach ($participants as $participantKey) {
+                    $participant = $resolve($participantKey);
+                    if (isset($seen[$participant->id])) {
                         continue;
                     }
-                    $participant = User::findOrFail($pid);
                     $chat->participants()->create([
                         'user_id' => $participant->id,
                         'company_id' => $participant->company_id,
                         'role' => 'member',
                     ]);
-                    $seen[$pid] = true;
+                    $seen[$participant->id] = true;
                 }
             } elseif ($type === 'broadcast') {
                 $chat->participants()->create([
@@ -70,12 +77,11 @@ class CreateChatAction
                     'role' => 'admin',
                 ]);
 
-                foreach ($participants as $participantId) {
-                    $pid = (int) $participantId;
-                    if ($pid === $user->id) {
+                foreach ($participants as $participantKey) {
+                    $participant = $resolve($participantKey);
+                    if ($participant->id === $user->id) {
                         continue;
                     }
-                    $participant = User::findOrFail($pid);
                     $chat->participants()->create([
                         'user_id' => $participant->id,
                         'company_id' => $participant->company_id,

@@ -19,7 +19,7 @@ import { useState } from 'react';
 import { getCsrfToken } from '@/lib/csrf';
 
 type Message = {
-    id: number;
+    uuid: string;
     message_type: 'text' | 'image' | 'document' | 'system';
     content: string | null;
     media_path: string | null;
@@ -27,11 +27,11 @@ type Message = {
     is_pinned: boolean;
     pinned_at: string | null;
     user: {
-        id: number;
+        uuid: string;
         name: string;
     };
     deal: {
-        id: number;
+        uuid: string;
         truck_number: string;
     } | null;
     created_at: string;
@@ -39,14 +39,14 @@ type Message = {
 
 type Props = {
     message: Message;
-    currentUserId: number;
+    currentUserUuid: string;
     /** When set (e.g. chat widget), used instead of Inertia reload after pin. */
     onThreadReload?: () => void;
 };
 
-export default function MessageItem({ message, currentUserId, onThreadReload }: Props) {
+export default function MessageItem({ message, currentUserUuid, onThreadReload }: Props) {
     const getInitials = useInitials();
-    const isOwnMessage = message.user.id === currentUserId;
+    const isOwnMessage = message.user.uuid === currentUserUuid;
     const [pinning, setPinning] = useState(false);
     const [reminderOpen, setReminderOpen] = useState(false);
     const [reminderAt, setReminderAt] = useState('');
@@ -68,7 +68,7 @@ export default function MessageItem({ message, currentUserId, onThreadReload }: 
         }
         setPinning(true);
         try {
-            const response = await fetch(route('chat.messages.pin', message.id), {
+            const response = await fetch(route('chat.messages.pin', message.uuid), {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': getCsrfToken(),
@@ -91,7 +91,7 @@ export default function MessageItem({ message, currentUserId, onThreadReload }: 
         }
         setReminderLoading(true);
         try {
-            const response = await fetch(route('chat.messages.reminder', message.id), {
+            const response = await fetch(route('chat.messages.reminder', message.uuid), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 import axios from 'axios';
 
 type Vessel = {
-    id: number;
+    uuid: string;
     name: string;
 };
 
@@ -63,7 +63,7 @@ export default function VesselSearch({ value, onSelect, error, disabled }: Props
     const handleInputChange = (newValue: string) => {
         setInputValue(newValue);
         // Let the parent know the text changed, even if it's not a saved DB vessel yet
-        onSelect({ id: 0, name: newValue });
+        onSelect({ uuid: '', name: newValue });
 
         // Clear previous timer
         if (debounceTimer.current) {
@@ -115,7 +115,7 @@ export default function VesselSearch({ value, onSelect, error, disabled }: Props
                 <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-popover shadow-md">
                     {vessels.map((vessel) => (
                         <button
-                            key={vessel.id}
+                            key={vessel.uuid}
                             type="button"
                             onClick={() => handleSelectVessel(vessel)}
                             className="w-full px-4 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none"

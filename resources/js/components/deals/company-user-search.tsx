@@ -4,14 +4,14 @@ import { Loader2 } from 'lucide-react';
 import axios from 'axios';
 
 type Company = {
-    id: number;
+    uuid: string;
     name: string;
 };
 
 type Props = {
     value: string;
-    selectedCompanyId: number | null;
-    onSelect: (companyId: number | null, companyName: string) => void;
+    selectedCompanyUuid: string | null;
+    onSelect: (companyUuid: string | null, companyName: string) => void;
     error?: string;
     disabled?: boolean;
     placeholder?: string;
@@ -19,7 +19,7 @@ type Props = {
 
 export default function CompanyUserSearch({
     value,
-    selectedCompanyId,
+    selectedCompanyUuid,
     onSelect,
     error,
     disabled,
@@ -108,7 +108,7 @@ export default function CompanyUserSearch({
         setInputValue(company.name);
         setShowSuggestions(false);
         setCompanies([]);
-        onSelect(company.id, company.name);
+        onSelect(company.uuid, company.name);
     };
 
     return (
@@ -144,7 +144,7 @@ export default function CompanyUserSearch({
                     {companies.length > 0 ? (
                         companies.map((company) => (
                             <button
-                                key={company.id}
+                                key={company.uuid}
                                 type="button"
                                 onClick={() => handleSelectCompany(company)}
                                 className="w-full px-4 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none rounded-sm"

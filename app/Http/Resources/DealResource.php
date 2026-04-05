@@ -12,26 +12,26 @@ class DealResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'uuid' => $this->uuid,
             'truck_number' => $this->truck_number,
             'vessel' => [
-                'id' => $this->vessel->id,
+                'uuid' => $this->vessel->uuid,
                 'name' => $this->vessel->name,
             ],
             'buyer' => $this->buyer ? [
-                'id' => $this->buyer->id,
+                'uuid' => $this->buyer->uuid,
                 'name' => $this->buyer->name,
             ] : null,
             'seller' => $this->seller ? [
-                'id' => $this->seller->id,
+                'uuid' => $this->seller->uuid,
                 'name' => $this->seller->name,
             ] : null,
             'buyer_company' => $this->buyerCompany ? [
-                'id' => $this->buyerCompany->id,
+                'uuid' => $this->buyerCompany->uuid,
                 'name' => $this->buyerCompany->name,
             ] : null,
             'seller_company' => $this->sellerCompany ? [
-                'id' => $this->sellerCompany->id,
+                'uuid' => $this->sellerCompany->uuid,
                 'name' => $this->sellerCompany->name,
             ] : null,
             'sharing_status' => $this->sharing_status,

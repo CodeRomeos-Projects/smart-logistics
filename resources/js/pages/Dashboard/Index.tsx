@@ -59,7 +59,7 @@ export default function DashboardIndex({ posts }: Props) {
                                 <p>No posts yet. Be the first to share something!</p>
                             </Card>
                         ) : (
-                            postsList.map((post) => <PostCard key={post.id} post={post} />)
+                            postsList.map((post) => <PostCard key={post.uuid} post={post} />)
                         )}
                     </div>
                 </div>

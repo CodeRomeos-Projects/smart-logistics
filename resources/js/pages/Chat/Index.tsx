@@ -11,16 +11,16 @@ import EmptyState from '@/components/layout/empty-state';
 import { useState } from 'react';
 
 type Chat = {
-    id: number;
+    uuid: string;
     chat_type: 'personal' | 'group' | 'broadcast';
     name: string | null;
     participants: Array<{
         user: {
-            id: number;
+            uuid: string;
             name: string;
         };
         company: {
-            id: number;
+            uuid: string;
             name: string;
         };
     }>;
@@ -28,7 +28,7 @@ type Chat = {
         content: string;
         created_at: string;
         user: {
-            id: number;
+            uuid: string;
             name: string;
         };
     } | null;
@@ -94,7 +94,7 @@ export default function ChatIndex({ chats, activeTab }: Props) {
                                 />
                             ) : (
                                 chats.map((chat) => (
-                                    <ChatListItem key={chat.id} chat={chat} currentUserId={auth.user.id} />
+                                    <ChatListItem key={chat.uuid} chat={chat} currentUserUuid={auth.user.uuid} />
                                 ))
                             )}
                         </TabsContent>
@@ -108,7 +108,7 @@ export default function ChatIndex({ chats, activeTab }: Props) {
                                 />
                             ) : (
                                 chats.map((chat) => (
-                                    <ChatListItem key={chat.id} chat={chat} currentUserId={auth.user.id} />
+                                    <ChatListItem key={chat.uuid} chat={chat} currentUserUuid={auth.user.uuid} />
                                 ))
                             )}
                         </TabsContent>
@@ -122,7 +122,7 @@ export default function ChatIndex({ chats, activeTab }: Props) {
                                 />
                             ) : (
                                 chats.map((chat) => (
-                                    <ChatListItem key={chat.id} chat={chat} currentUserId={auth.user.id} />
+                                    <ChatListItem key={chat.uuid} chat={chat} currentUserUuid={auth.user.uuid} />
                                 ))
                             )}
                         </TabsContent>

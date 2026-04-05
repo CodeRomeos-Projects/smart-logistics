@@ -9,6 +9,8 @@ use App\Actions\SetConfirmationStatusAction;
 use App\Http\Requests\CreateDealRequest;
 use App\Http\Resources\DealResource;
 use App\Actions\GetDealChainAction;
+use App\Models\Company;
+use App\Models\Deal;
 use App\Repositories\DealChainRepository;
 use App\Repositories\DealRepository;
 use Illuminate\Http\RedirectResponse;
@@ -45,29 +47,39 @@ class DealController extends Controller
 
     public function store(CreateDealRequest $request): RedirectResponse
     {
-        $deal = $this->createDealAction->execute(Auth::user(), $request->validated());
+        $validated = $request->validated();
+        $seller = Company::query()->where('uuid', $validated['seller_company_uuid'])->firstOrFail();
+        $validated['seller_company_id'] = $seller->id;
+        unset($validated['seller_company_uuid']);
 
-        return redirect()->route('deals.show', $deal->id)
+        if (! empty($validated['buyer_company_uuid'] ?? null)) {
+            $buyer = Company::query()->where('uuid', $validated['buyer_company_uuid'])->firstOrFail();
+            $validated['buyer_company_id'] = $buyer->id;
+        }
+        unset($validated['buyer_company_uuid']);
+
+        $deal = $this->createDealAction->execute(Auth::user(), $validated);
+
+        return redirect()->route('deals.show', $deal)
             ->with('success', 'Deal created successfully');
     }
 
-    public function show(int $id): Response
+    public function show(Deal $deal): Response
     {
-        $deal = \App\Models\Deal::with([
+        $deal->load([
             'vessel',
             'buyer',
             'seller',
             'creator',
             'documents',
             'payments.transactions.createdBy',
-        ])
-            ->findOrFail($id);
+        ]);
 
         // Check access via chain
         $hasAccess = $this->chainRepository->getVisibleDeals(Auth::user()->company_id)
             ->contains('id', $deal->id);
 
-        if (!$hasAccess) {
+        if (! $hasAccess) {
             abort(403, 'You do not have access to this deal');
         }
 
@@ -76,9 +88,8 @@ class DealController extends Controller
         ]);
     }
 
-    public function chain(int $id): \Illuminate\Http\JsonResponse
+    public function chain(Deal $deal): \Illuminate\Http\JsonResponse
     {
-        $deal = \App\Models\Deal::findOrFail($id);
         $payload = $this->getDealChainAction->buildChainResponse($deal, Auth::user()->company);
 
         if ($payload === null) {
@@ -88,9 +99,8 @@ class DealController extends Controller
         return response()->json($payload);
     }
 
-    public function updateConfirmationStatus(\App\Http\Requests\SetConfirmationStatusRequest $request, int $id): RedirectResponse
+    public function updateConfirmationStatus(\App\Http\Requests\SetConfirmationStatusRequest $request, Deal $deal): RedirectResponse
     {
-        $deal = \App\Models\Deal::findOrFail($id);
         $this->setConfirmationStatusAction->execute($deal, Auth::user(), $request->input('confirmation_status'));
 
         return redirect()->back()->with('success', 'Confirmation status updated');

@@ -12,8 +12,8 @@ class PaymentResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'deal_id' => $this->deal_id,
+            'uuid' => $this->uuid,
+            'deal_uuid' => $this->deal->uuid,
             'amount' => (float) $this->amount,
             'payment_status' => $this->payment_status,
             'due_date' => $this->due_date?->format('Y-m-d'),
@@ -22,11 +22,11 @@ class PaymentResource extends JsonResource
             'notes' => $this->notes,
             'is_overdue' => $this->isOverdue(),
             'buyer_company' => [
-                'id' => $this->buyerCompany->id,
+                'uuid' => $this->buyerCompany->uuid,
                 'name' => $this->buyerCompany->name,
             ],
             'seller_company' => [
-                'id' => $this->sellerCompany->id,
+                'uuid' => $this->sellerCompany->uuid,
                 'name' => $this->sellerCompany->name,
             ],
             'transactions' => $this->whenLoaded('transactions', function () {

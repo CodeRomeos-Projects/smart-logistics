@@ -43,5 +43,10 @@ class CompanyRepository
     {
         return Company::find($id);
     }
+
+    public function findByUuid(string $uuid): ?Company
+    {
+        return Company::query()->where('uuid', $uuid)->first();
+    }
 }
 

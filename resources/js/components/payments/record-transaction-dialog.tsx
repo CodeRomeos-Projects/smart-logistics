@@ -21,10 +21,10 @@ import {
 type Props = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    paymentId: number;
+    paymentUuid: string;
 };
 
-export default function RecordTransactionDialog({ open, onOpenChange, paymentId }: Props) {
+export default function RecordTransactionDialog({ open, onOpenChange, paymentUuid }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
         amount: 0,
         transaction_type: 'payment' as 'payment' | 'adjustment',
@@ -36,7 +36,7 @@ export default function RecordTransactionDialog({ open, onOpenChange, paymentId 
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        post(route('payments.transactions.store', paymentId), {
+        post(route('payments.transactions.store', paymentUuid), {
             preserveScroll: true,
             onSuccess: () => {
                 reset();

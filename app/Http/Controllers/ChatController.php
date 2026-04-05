@@ -59,7 +59,7 @@ class ChatController extends Controller
                     ['min:1']
                 ),
             ],
-            'participants.*' => 'exists:users,id',
+            'participants.*' => 'exists:users,uuid',
         ]);
 
         $chat = $this->createChatAction->execute(
@@ -73,17 +73,16 @@ class ChatController extends Controller
         ], 201);
     }
 
-    public function show(int $id): Response
+    public function show(Chat $chat): Response
     {
-        $chat = Chat::with(['participants.user', 'participants.company'])
-            ->findOrFail($id);
+        $chat->load(['participants.user', 'participants.company']);
 
         // Verify user is participant
         $isParticipant = $chat->participants()
             ->where('user_id', Auth::id())
             ->exists();
 
-        if (!$isParticipant) {
+        if (! $isParticipant) {
             abort(403, 'You are not a participant in this chat');
         }
 
@@ -101,37 +100,41 @@ class ChatController extends Controller
         ]);
     }
 
-    public function sendMessage(Request $request, int $chatId): JsonResponse
+    public function sendMessage(Request $request, Chat $chat): JsonResponse
     {
         $request->validate([
             'content' => 'nullable|string|max:5000',
             'media' => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:10240',
-            'deal_reference_id' => 'nullable|exists:deals,id',
+            'deal_reference_uuid' => 'nullable|exists:deals,uuid',
         ]);
 
-        $chat = Chat::findOrFail($chatId);
-        $message = $this->sendMessageAction->execute($chat, Auth::user(), $request->all());
+        $data = $request->all();
+        if (! empty($data['deal_reference_uuid'])) {
+            $deal = \App\Models\Deal::where('uuid', $data['deal_reference_uuid'])->first();
+            $data['deal_reference_id'] = $deal?->id;
+            unset($data['deal_reference_uuid']);
+        }
+
+        $message = $this->sendMessageAction->execute($chat, Auth::user(), $data);
 
         return response()->json([
             'message' => new MessageResource($message),
         ], 201);
     }
 
-    public function pinMessage(int $messageId): JsonResponse
+    public function pinMessage(Message $message): JsonResponse
     {
-        $message = Message::findOrFail($messageId);
         $this->pinMessageAction->execute($message, Auth::user());
 
         return response()->json(['success' => true]);
     }
 
-    public function setReminder(Request $request, int $messageId): JsonResponse
+    public function setReminder(Request $request, Message $message): JsonResponse
     {
         $request->validate([
             'reminder_time' => 'required|date|after:now',
         ]);
 
-        $message = Message::findOrFail($messageId);
         $reminder = $this->setReminderAction->execute(
             $message,
             Auth::user(),
@@ -143,11 +146,10 @@ class ChatController extends Controller
         ], 201);
     }
 
-    public function search(Request $request, int $chatId): JsonResponse
+    public function search(Request $request, Chat $chat): JsonResponse
     {
         $request->validate(['q' => 'required|string|min:2']);
 
-        $chat = Chat::findOrFail($chatId);
         $messages = $this->messageRepository->search($chat, $request->input('q'));
 
         return response()->json([
@@ -175,10 +177,9 @@ class ChatController extends Controller
     /**
      * Messages for a chat as JSON (widget + polling without full Inertia reload).
      */
-    public function messagesJson(int $id): JsonResponse
+    public function messagesJson(Chat $chat): JsonResponse
     {
-        $chat = Chat::with(['participants.user', 'participants.company'])
-            ->findOrFail($id);
+        $chat->load(['participants.user', 'participants.company']);
 
         $isParticipant = $chat->participants()
             ->where('user_id', Auth::id())

@@ -14,11 +14,11 @@ class LiftingResource extends JsonResource
         return [
             'id' => $this->id,
             'vessel' => $this->vessel ? [
-                'id' => $this->vessel->id,
+                'uuid' => $this->vessel->uuid,
                 'name' => $this->vessel->name,
             ] : null,
             'buyer_company' => [
-                'id' => $this->buyerCompany->id,
+                'uuid' => $this->buyerCompany->uuid,
                 'name' => $this->buyerCompany->name,
             ],
             'quantity_lifted' => (float) $this->quantity_lifted,
@@ -27,4 +27,3 @@ class LiftingResource extends JsonResource
         ];
     }
 }
-

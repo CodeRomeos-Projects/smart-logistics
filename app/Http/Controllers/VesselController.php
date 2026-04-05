@@ -26,8 +26,8 @@ class VesselController extends Controller
         $vessels = $this->vesselRepository->search($query);
 
         return response()->json([
-            'data' => $vessels->map(fn($vessel) => [
-                'id' => $vessel->id,
+            'data' => $vessels->map(fn ($vessel) => [
+                'uuid' => $vessel->uuid,
                 'name' => $vessel->name,
             ]),
         ]);

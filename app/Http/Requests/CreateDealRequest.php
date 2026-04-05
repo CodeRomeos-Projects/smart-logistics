@@ -21,7 +21,7 @@ class CreateDealRequest extends FormRequest
             'truck_number' => 'required|string|max:50',
             'vessel_name' => 'required|string|max:255',
             'seller_id' => 'nullable|exists:users,id',
-            'seller_company_id' => 'required|exists:companies,id',
+            'seller_company_uuid' => 'required|exists:companies,uuid',
             'remarks' => 'nullable|string|max:1000',
         ];
 
@@ -29,7 +29,7 @@ class CreateDealRequest extends FormRequest
         // For end users, buyer is auto-filled
         if ($user && $user->isTrader()) {
             $rules['buyer_id'] = 'nullable|exists:users,id';
-            $rules['buyer_company_id'] = 'nullable|exists:companies,id';
+            $rules['buyer_company_uuid'] = 'nullable|exists:companies,uuid';
         }
 
         return $rules;

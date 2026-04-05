@@ -15,12 +15,12 @@ import { useState } from 'react';
 import UpdateMemberRoleDialog from './update-member-role-dialog';
 
 type Member = {
-    id: number;
+    uuid: string;
     role: 'admin' | 'employee';
     designation: string | null;
     status: 'pending' | 'approved' | 'rejected';
     user: {
-        id: number;
+        uuid: string;
         name: string;
         email: string | null;
         phone: string;
@@ -30,22 +30,22 @@ type Member = {
 
 type Props = {
     member: Member;
-    currentUserId: number;
+    currentUserUuid: string;
     isCurrentUserAdmin: boolean;
     onUpdate?: () => void;
 };
 
-export default function MemberCard({ member, currentUserId, isCurrentUserAdmin, onUpdate }: Props) {
+export default function MemberCard({ member, currentUserUuid, isCurrentUserAdmin, onUpdate }: Props) {
     const getInitials = useInitials();
     const [showUpdateDialog, setShowUpdateDialog] = useState(false);
     const { delete: remove, processing } = useForm();
 
-    const isOwnProfile = member.user.id === currentUserId;
+    const isOwnProfile = member.user.uuid === currentUserUuid;
     const canManage = isCurrentUserAdmin && !isOwnProfile;
 
     const handleRemove = () => {
         if (confirm('Are you sure you want to remove this member?')) {
-            remove(route('team.members.remove', member.id), {
+            remove(route('team.members.remove', member.uuid), {
                 onSuccess: () => {
                     onUpdate?.();
                 },

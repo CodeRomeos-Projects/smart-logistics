@@ -3,20 +3,20 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { MessageSquare, Users, Megaphone } from 'lucide-react';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import { useInitials } from '@/hooks/use-initials';
 
 type Chat = {
-    id: number;
+    uuid: string;
     chat_type: 'personal' | 'group' | 'broadcast';
     name: string | null;
     participants: Array<{
         user: {
-            id: number;
+            uuid: string;
             name: string;
         };
         company: {
-            id: number;
+            uuid: string;
             name: string;
         };
     }>;
@@ -24,7 +24,7 @@ type Chat = {
         content: string;
         created_at: string;
         user: {
-            id: number;
+            uuid: string;
             name: string;
         };
     } | null;
@@ -33,7 +33,7 @@ type Chat = {
 
 type Props = {
     chat: Chat;
-    currentUserId: number;
+    currentUserUuid: string;
 };
 
 const chatTypeIcons = {
@@ -48,12 +48,11 @@ const chatTypeColors = {
     broadcast: 'bg-orange-500/10 text-orange-700 dark:text-orange-400',
 };
 
-export default function ChatListItem({ chat, currentUserId }: Props) {
+export default function ChatListItem({ chat, currentUserUuid }: Props) {
     const getInitials = useInitials();
 
-    // Get other participant for personal chats
     const otherParticipant = chat.chat_type === 'personal'
-        ? chat.participants.find(p => p.user.id !== currentUserId)
+        ? chat.participants.find(p => p.user.uuid !== currentUserUuid)
         : null;
 
     const displayName = chat.name || otherParticipant?.user.name || 'Chat';
@@ -61,7 +60,7 @@ export default function ChatListItem({ chat, currentUserId }: Props) {
     const Icon = chatTypeIcons[chat.chat_type];
 
     return (
-        <Link href={route('chat.show', chat.id)}>
+        <Link href={route('chat.show', chat.uuid)}>
             <Card className="p-4 transition-colors hover:bg-accent/50">
                 <div className="flex items-start gap-3">
                     <Avatar className="h-12 w-12">
@@ -86,7 +85,7 @@ export default function ChatListItem({ chat, currentUserId }: Props) {
                         {chat.last_message && (
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <span className="truncate">
-                                    {chat.last_message.user.id === currentUserId ? 'You: ' : ''}
+                                    {chat.last_message.user.uuid === currentUserUuid ? 'You: ' : ''}
                                     {chat.last_message.content || 'Media'}
                                 </span>
                                 <span className="text-xs">
@@ -100,4 +99,3 @@ export default function ChatListItem({ chat, currentUserId }: Props) {
         </Link>
     );
 }
-

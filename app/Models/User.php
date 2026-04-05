@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\UserType;
+use App\Models\Concerns\GeneratesUserPublicKey;
+use App\Models\Concerns\HasUuid;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -12,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class User extends Authenticatable
 {
 	/** @use HasFactory<\Database\Factories\UserFactory> */
-	use HasFactory, Notifiable;
+	use GeneratesUserPublicKey, HasFactory, HasUuid, Notifiable;
 
 	/**
 	 * The attributes that are mass assignable.
@@ -20,6 +22,8 @@ class User extends Authenticatable
 	 * @var list<string>
 	 */
 	protected $fillable = [
+		'uuid',
+		'public_key',
 		'name',
 		'email',
 		'phone',
@@ -43,6 +47,7 @@ class User extends Authenticatable
 	protected $hidden = [
 		'password',
 		'remember_token',
+		'id',
 	];
 
 	/**

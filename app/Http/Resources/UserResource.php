@@ -12,17 +12,18 @@ class UserResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'uuid' => $this->uuid,
+            'public_key' => $this->public_key,
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
             'company' => $this->whenLoaded('company', function () {
                 return [
-                    'id' => $this->company->id,
+                    'uuid' => $this->company->uuid,
+                    'public_key' => $this->company->public_key,
                     'name' => $this->company->name,
                 ];
             }),
         ];
     }
 }
-

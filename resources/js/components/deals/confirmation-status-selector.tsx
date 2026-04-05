@@ -14,18 +14,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 type ConfirmationStatus = 'confirmed' | 'pending' | 'hold';
 
 type Props = {
-    dealId: number;
+    dealUuid: string;
     currentStatus: ConfirmationStatus;
 };
 
-export default function ConfirmationStatusSelector({ dealId, currentStatus }: Props) {
+export default function ConfirmationStatusSelector({ dealUuid, currentStatus }: Props) {
     const { data, setData, put, processing, errors } = useForm({
         confirmation_status: currentStatus,
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        put(route('deals.confirmation-status', dealId), {
+        put(route('deals.confirmation-status', dealUuid), {
             onSuccess: () => {
                 // Status updated
             },

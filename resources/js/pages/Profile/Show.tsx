@@ -14,15 +14,16 @@ import FollowButton from '@/components/profile/follow-button';
 import { Separator } from '@/components/ui/separator';
 
 type ProfileUser = {
-    id: number;
+    uuid: string;
+    public_key?: string;
     name: string;
     avatar_path?: string;
     cover_path?: string;
     headline?: string;
     bio?: string;
-    company?: { id: number; name: string };
-    followers?: { id: number }[];
-    following?: { id: number }[];
+    company?: { uuid: string; name: string };
+    followers?: { uuid: string }[];
+    following?: { uuid: string }[];
 };
 
 type ProfileProps = {
@@ -78,7 +79,7 @@ export default function ProfileShow({ profileUser, isOwnProfile, isFollowing, po
     };
 
     return (
-        <AppLayout breadcrumbs={[{ title: profileUser.name, href: `/profile/${profileUser.id}` }]}>
+        <AppLayout breadcrumbs={[{ title: profileUser.name, href: route('profile.show', profileUser.uuid) }]}>
             <Head title={`${profileUser.name} | Profile`} />
             <div className="flex h-full flex-1 flex-col items-center gap-4 sm:gap-6 p-2 sm:p-4 md:p-6 lg:p-8">
                 <div className="w-full max-w-4xl space-y-4 sm:space-y-6">
@@ -116,7 +117,7 @@ export default function ProfileShow({ profileUser, isOwnProfile, isFollowing, po
                                         </Button>
                                     )
                                 ) : (
-                                    <FollowButton userId={profileUser.id} initialFollowing={isFollowing} />
+                                    <FollowButton userUuid={profileUser.uuid} initialFollowing={isFollowing} />
                                 )}
                             </div>
 
@@ -175,7 +176,7 @@ export default function ProfileShow({ profileUser, isOwnProfile, isFollowing, po
                         ) : (
                             <div className="flex flex-col gap-4">
                                 {posts.data.map((p) => (
-                                    <PostCard key={p.id} post={p} />
+                                    <PostCard key={p.uuid} post={p} />
                                 ))}
                             </div>
                         )}

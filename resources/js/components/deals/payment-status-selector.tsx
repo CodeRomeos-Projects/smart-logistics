@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 export type PaymentStatusValue = 'pending' | 'cleared' | 'credit' | 'partial';
 
 type Props = {
-    dealId: number;
+    dealUuid: string;
     currentStatus?: PaymentStatusValue;
     defaultAmount?: number;
     defaultDueDate?: string | null;
@@ -24,7 +24,7 @@ type Props = {
 };
 
 export default function PaymentStatusSelector({
-    dealId,
+    dealUuid,
     currentStatus,
     defaultAmount = 0,
     defaultDueDate,
@@ -57,7 +57,7 @@ export default function PaymentStatusSelector({
             }
             return payload;
         });
-        put(route('payments.update-status', dealId), {
+        put(route('payments.update-status', dealUuid), {
             preserveScroll: true,
             onSuccess: () => {
                 reset();

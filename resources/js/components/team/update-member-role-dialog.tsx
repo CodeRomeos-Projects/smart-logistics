@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/select';
 
 type Member = {
-    id: number;
+    uuid: string;
     role: 'admin' | 'employee';
     designation: string | null;
     user: {
@@ -43,7 +43,7 @@ export default function UpdateMemberRoleDialog({ member, open, onClose, onSucces
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        put(route('team.members.update', member.id), {
+        put(route('team.members.update', member.uuid), {
             onSuccess: () => {
                 reset();
                 onSuccess?.();

@@ -6,25 +6,25 @@ import { getCsrfToken } from '@/lib/csrf';
 
 type ChainStep = {
     position: number;
-    company: { id: number; name: string } | null;
-    buyer_company: { id: number; name: string } | null;
-    seller_company: { id: number; name: string } | null;
+    company: { uuid: string; name: string } | null;
+    buyer_company: { uuid: string; name: string } | null;
+    seller_company: { uuid: string; name: string } | null;
     visible_to_buyer: boolean;
     visible_to_seller: boolean;
 };
 
 type ChainPayload = {
-    deal_id: number;
+    deal_uuid: string;
     truck_number: string;
-    vessel: { id: number; name: string };
+    vessel: { uuid: string; name: string };
     steps: ChainStep[];
 };
 
 type Props = {
-    dealId: number;
+    dealUuid: string;
 };
 
-export default function DealChainVisualization({ dealId }: Props) {
+export default function DealChainVisualization({ dealUuid }: Props) {
     const [chain, setChain] = useState<ChainPayload | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -33,7 +33,7 @@ export default function DealChainVisualization({ dealId }: Props) {
         const fetchChain = async () => {
             try {
                 setLoading(true);
-                const response = await fetch(`/deals/${dealId}/chain`, {
+                const response = await fetch(route('deals.chain', dealUuid), {
                     headers: {
                         Accept: 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
@@ -59,7 +59,7 @@ export default function DealChainVisualization({ dealId }: Props) {
         };
 
         void fetchChain();
-    }, [dealId]);
+    }, [dealUuid]);
 
     if (loading) {
         return (

@@ -8,8 +8,9 @@ use App\Actions\AdjustLiftingAction;
 use App\Actions\AdjustStockAction;
 use App\Http\Requests\AdjustLiftingRequest;
 use App\Http\Requests\AdjustStockRequest;
-use App\Http\Resources\StockResource;
 use App\Http\Resources\LiftingResource;
+use App\Http\Resources\StockResource;
+use App\Models\Company;
 use App\Models\Vessel;
 use App\Repositories\LiftingRepository;
 use App\Repositories\StockRepository;
@@ -48,25 +49,32 @@ class StockController extends Controller
 
     public function adjust(AdjustStockRequest $request): RedirectResponse
     {
-        $vessel = Vessel::findOrFail($request->input('vessel_id'));
+        $data = $request->validated();
+        $vessel = Vessel::query()->where('uuid', $data['vessel_uuid'])->firstOrFail();
+        unset($data['vessel_uuid']);
+
+        if (isset($data['transaction']['party_company_uuid'])) {
+            $company = Company::query()->where('uuid', $data['transaction']['party_company_uuid'])->firstOrFail();
+            $data['transaction']['party_company_id'] = $company->id;
+            unset($data['transaction']['party_company_uuid']);
+        }
 
         $this->adjustStockAction->execute(
             $vessel,
             Auth::user(),
-            $request->validated()
+            $data
         );
 
         return redirect()->back()->with('success', 'Stock adjusted successfully');
     }
 
-    public function show(int $id): Response
+    public function show(Vessel $vessel): Response
     {
-        $vessel = Vessel::with(['stock', 'deals'])->findOrFail($id);
+        $vessel->load(['stock', 'deals']);
         $view = request()->input('view', 'purchase'); // purchase or sale
 
         $stock = $this->stockRepository->getByVessel($vessel, Auth::user()->company);
 
-        // Get transactions based on view
         $transactions = \App\Models\StockTransaction::where('vessel_id', $vessel->id)
             ->where('company_id', Auth::user()->company_id)
             ->where('transaction_type', $view === 'purchase' ? 'purchase' : 'sale')
@@ -89,12 +97,16 @@ class StockController extends Controller
 
     public function adjustLifting(AdjustLiftingRequest $request): RedirectResponse
     {
-        $vessel = Vessel::findOrFail($request->input('vessel_id'));
+        $data = $request->validated();
+        $vessel = Vessel::query()->where('uuid', $data['vessel_uuid'])->firstOrFail();
+        $buyer = Company::query()->where('uuid', $data['buyer_company_uuid'])->firstOrFail();
+        unset($data['vessel_uuid'], $data['buyer_company_uuid']);
+        $data['buyer_company_id'] = $buyer->id;
 
         $this->adjustLiftingAction->execute(
             $vessel,
             Auth::user(),
-            $request->validated()
+            $data
         );
 
         return redirect()->back()->with('success', 'Lifting adjusted successfully');

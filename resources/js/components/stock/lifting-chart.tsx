@@ -6,11 +6,11 @@ import { format } from 'date-fns';
 type Lifting = {
     id: number;
     vessel: {
-        id: number;
+        uuid: string;
         name: string;
     } | null;
     buyer_company: {
-        id: number;
+        uuid: string;
         name: string;
     };
     quantity_lifted: number;

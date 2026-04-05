@@ -16,7 +16,7 @@ class RequestOwnershipTransferRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'to_user_id' => 'required|exists:users,id',
+            'to_user_uuid' => 'required|exists:users,uuid',
         ];
     }
 }

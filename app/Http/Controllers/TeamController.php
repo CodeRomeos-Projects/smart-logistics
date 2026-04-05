@@ -13,7 +13,9 @@ use App\Http\Requests\RequestOwnershipTransferRequest;
 use App\Http\Requests\UpdateMemberRoleRequest;
 use App\Models\CompanyMember;
 use App\Models\CompanyOwnershipTransfer;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -45,13 +47,13 @@ class TeamController extends Controller
             'pendingMembers' => $pendingMembers,
             'pendingTransfers' => $pendingTransfers,
             'isAdmin' => Auth::user()->isAdmin(),
-            'companyId' => $company->id,
+            'companyUuid' => $company->uuid,
         ]);
     }
 
     public function requestOwnershipTransfer(RequestOwnershipTransferRequest $request): RedirectResponse
     {
-        $toUser = \App\Models\User::findOrFail($request->input('to_user_id'));
+        $toUser = User::query()->where('uuid', $request->input('to_user_uuid'))->firstOrFail();
 
         $this->requestTransferAction->execute(
             Auth::user()->company,
@@ -62,12 +64,11 @@ class TeamController extends Controller
         return redirect()->back()->with('success', 'Ownership transfer requested');
     }
 
-    public function approveOwnershipTransfer(int $id, Request $request): RedirectResponse
+    public function approveOwnershipTransfer(Request $request, CompanyOwnershipTransfer $ownershipTransfer): RedirectResponse
     {
         $request->validate(['approve' => 'required|boolean']);
 
-        $transfer = CompanyOwnershipTransfer::findOrFail($id);
-        $this->approveTransferAction->execute($transfer, Auth::user(), $request->input('approve'));
+        $this->approveTransferAction->execute($ownershipTransfer, Auth::user(), $request->input('approve'));
 
         $message = $request->input('approve')
             ? 'Ownership transfer approved'
@@ -76,27 +77,24 @@ class TeamController extends Controller
         return redirect()->back()->with('success', $message);
     }
 
-    public function updateMember(UpdateMemberRoleRequest $request, int $id): RedirectResponse
+    public function updateMember(UpdateMemberRoleRequest $request, CompanyMember $member): RedirectResponse
     {
-        $member = CompanyMember::findOrFail($id);
         $this->updateRoleAction->execute($member, Auth::user(), $request->validated());
 
         return redirect()->back()->with('success', 'Member role updated');
     }
 
-    public function removeMember(int $id): RedirectResponse
+    public function removeMember(CompanyMember $member): RedirectResponse
     {
-        $member = CompanyMember::findOrFail($id);
         $this->removeMemberAction->execute($member, Auth::user());
 
         return redirect()->back()->with('success', 'Member removed');
     }
 
-    public function approveMember(int $id, Request $request): RedirectResponse
+    public function approveMember(Request $request, CompanyMember $member): RedirectResponse
     {
         $request->validate(['approve' => 'required|boolean']);
 
-        $member = CompanyMember::findOrFail($id);
         $this->approveMemberAction->execute($member, Auth::user(), $request->input('approve'));
 
         $message = $request->input('approve')

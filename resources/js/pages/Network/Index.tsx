@@ -30,7 +30,7 @@ export default function NetworkIndex({ posts }: Props) {
                                 <p className="text-muted-foreground">No posts yet. Be the first to share something!</p>
                             </div>
                         ) : (
-                            postsList.map((post) => <PostCard key={post.id} post={post} />)
+                            postsList.map((post) => <PostCard key={post.uuid} post={post} />)
                         )}
                     </div>
                 </div>

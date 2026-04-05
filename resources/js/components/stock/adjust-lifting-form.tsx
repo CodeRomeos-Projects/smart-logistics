@@ -9,26 +9,26 @@ import CompanyUserSearch from '@/components/deals/company-user-search';
 import VesselSearch from '@/components/deals/vessel-search';
 
 type Props = {
-    vesselId?: number;
+    vesselUuid?: string;
     vesselName?: string;
 };
 
-export default function AdjustLiftingForm({ vesselId, vesselName }: Props) {
+export default function AdjustLiftingForm({ vesselUuid, vesselName }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
-        vessel_id: vesselId || null as number | null,
+        vessel_uuid: vesselUuid || null as string | null,
         vessel_name: vesselName || '',
-        buyer_company_id: null as number | null,
+        buyer_company_uuid: null as string | null,
         quantity_lifted: '',
         date: new Date().toISOString().split('T')[0],
         remarks: '',
     });
 
-    const handleVesselSelect = (vessel: { id: number; name: string } | null) => {
-        if (vessel) {
-            setData('vessel_id', vessel.id);
+    const handleVesselSelect = (vessel: { uuid: string; name: string } | null) => {
+        if (vessel && vessel.uuid) {
+            setData('vessel_uuid', vessel.uuid);
             setData('vessel_name', vessel.name);
         } else {
-            setData('vessel_id', null);
+            setData('vessel_uuid', null);
             setData('vessel_name', '');
         }
     };
@@ -50,7 +50,7 @@ export default function AdjustLiftingForm({ vesselId, vesselName }: Props) {
             </CardHeader>
             <CardContent>
                 <form onSubmit={submit} className="space-y-4">
-                    {!vesselId && (
+                    {!vesselUuid && (
                         <div className="space-y-2">
                             <Label htmlFor="vessel">Vessel *</Label>
                             <VesselSearch
@@ -68,13 +68,13 @@ export default function AdjustLiftingForm({ vesselId, vesselName }: Props) {
                         <Label htmlFor="buyer_company">Buyer Company *</Label>
                         <CompanyUserSearch
                             value=""
-                            selectedCompanyId={data.buyer_company_id}
-                            onSelect={(companyId) => setData('buyer_company_id', companyId)}
+                            selectedCompanyUuid={data.buyer_company_uuid}
+                            onSelect={(companyUuid) => setData('buyer_company_uuid', companyUuid)}
                             placeholder="Search buyer company..."
-                            error={errors.buyer_company_id}
+                            error={errors.buyer_company_uuid}
                         />
-                        {errors.buyer_company_id && (
-                            <p className="text-sm text-destructive">{errors.buyer_company_id}</p>
+                        {errors.buyer_company_uuid && (
+                            <p className="text-sm text-destructive">{errors.buyer_company_uuid}</p>
                         )}
                     </div>
 

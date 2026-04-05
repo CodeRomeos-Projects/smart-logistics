@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CompanyOwnershipTransfer extends Model
 {
+    use HasUuid;
+
     protected $fillable = [
+        'uuid',
         'company_id',
         'from_user_id',
         'to_user_id',
@@ -23,6 +27,10 @@ class CompanyOwnershipTransfer extends Model
     protected $casts = [
         'requested_at' => 'datetime',
         'completed_at' => 'datetime',
+    ];
+
+    protected $hidden = [
+        'id',
     ];
 
     public function company(): BelongsTo

@@ -20,8 +20,8 @@ import RecordTransactionDialog from '@/components/payments/record-transaction-di
 type PaymentStatus = 'pending' | 'cleared' | 'credit' | 'partial';
 
 type Payment = {
-    id: number;
-    deal_id: number;
+    uuid: string;
+    deal_uuid: string;
     amount: number;
     payment_status: PaymentStatus;
     due_date: string | null;
@@ -29,8 +29,8 @@ type Payment = {
     payment_date: string | null;
     notes: string | null;
     is_overdue: boolean;
-    buyer_company: { id: number; name: string };
-    seller_company: { id: number; name: string };
+    buyer_company: { uuid: string; name: string };
+    seller_company: { uuid: string; name: string };
     created_at: string;
     transactions?: TimelineTxn[] | { data: TimelineTxn[] };
 };
@@ -65,7 +65,7 @@ function unwrapTxns(p: Payment): TimelineTxn[] {
 
 export default function PaymentsIndex({ payments, filters }: Props) {
     const paymentList = payments.data;
-    const [txnForPayment, setTxnForPayment] = useState<number | null>(null);
+    const [txnForPayment, setTxnForPayment] = useState<string | null>(null);
 
     const setStatusFilter = (value: string) => {
         router.get(
@@ -121,7 +121,7 @@ export default function PaymentsIndex({ payments, filters }: Props) {
                                 <div className="space-y-6">
                                     {paymentList.map((payment) => (
                                         <div
-                                            key={payment.id}
+                                            key={payment.uuid}
                                             className="rounded-xl border bg-card/50 p-4 shadow-sm"
                                         >
                                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -195,7 +195,7 @@ export default function PaymentsIndex({ payments, filters }: Props) {
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
                                                     <Button variant="outline" size="sm" asChild>
-                                                        <Link href={route('deals.show', payment.deal_id)}>
+                                                        <Link href={route('deals.show', payment.deal_uuid)}>
                                                             <Truck className="mr-1 h-3.5 w-3.5" />
                                                             Deal
                                                         </Link>
@@ -204,7 +204,7 @@ export default function PaymentsIndex({ payments, filters }: Props) {
                                                         variant="secondary"
                                                         size="sm"
                                                         type="button"
-                                                        onClick={() => setTxnForPayment(payment.id)}
+                                                        onClick={() => setTxnForPayment(payment.uuid)}
                                                     >
                                                         <ListPlus className="mr-1 h-3.5 w-3.5" />
                                                         Ledger
@@ -228,7 +228,7 @@ export default function PaymentsIndex({ payments, filters }: Props) {
                 <RecordTransactionDialog
                     open={txnForPayment !== null}
                     onOpenChange={(o) => !o && setTxnForPayment(null)}
-                    paymentId={txnForPayment}
+                    paymentUuid={txnForPayment}
                 />
             )}
         </AppLayout>

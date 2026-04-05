@@ -25,7 +25,7 @@ type Document = {
 };
 
 type Payment = {
-    id: number;
+    uuid: string;
     amount: number;
     payment_status: 'pending' | 'cleared' | 'credit' | 'partial';
     due_date: string | null;
@@ -37,26 +37,26 @@ type Payment = {
 };
 
 type Deal = {
-    id: number;
+    uuid: string;
     truck_number: string;
     vessel: {
-        id: number;
+        uuid: string;
         name: string;
     };
     buyer: {
-        id: number;
+        uuid: string;
         name: string;
     } | null;
     seller: {
-        id: number;
+        uuid: string;
         name: string;
     } | null;
     buyer_company: {
-        id: number;
+        uuid: string;
         name: string;
     } | null;
     seller_company: {
-        id: number;
+        uuid: string;
         name: string;
     } | null;
     confirmation_status: 'confirmed' | 'pending' | 'hold';
@@ -214,11 +214,11 @@ export default function DealsShow({ deal }: Props) {
                         {/* Status Management */}
                         <div className="space-y-6">
                             <ConfirmationStatusSelector
-                                dealId={deal.id}
+                                dealUuid={deal.uuid}
                                 currentStatus={deal.confirmation_status}
                             />
                             <PaymentStatusSelector
-                                dealId={deal.id}
+                                dealUuid={deal.uuid}
                                 currentStatus={paymentsList[0]?.payment_status}
                                 defaultAmount={paymentsList[0]?.amount}
                                 defaultDueDate={paymentsList[0]?.due_date}
@@ -237,19 +237,19 @@ export default function DealsShow({ deal }: Props) {
                         <CardContent className="space-y-6">
                             <div className="grid gap-4 md:grid-cols-3">
                                 <DocumentUpload
-                                    dealId={deal.id}
+                                    dealUuid={deal.uuid}
                                     documentType="gatepass"
                                     title="Gate Pass"
                                     description="Upload gate pass document"
                                 />
                                 <DocumentUpload
-                                    dealId={deal.id}
+                                    dealUuid={deal.uuid}
                                     documentType="sale-bill"
                                     title="Sale Bill"
                                     description="Upload sale bill document"
                                 />
                                 <DocumentUpload
-                                    dealId={deal.id}
+                                    dealUuid={deal.uuid}
                                     documentType="purchase-bill"
                                     title="Purchase Bill"
                                     description="Upload purchase bill document"
@@ -304,7 +304,7 @@ export default function DealsShow({ deal }: Props) {
                                 <div className="space-y-4">
                                     {paymentsList.map((payment) => (
                                         <div
-                                            key={payment.id}
+                                            key={payment.uuid}
                                             className="flex items-center justify-between rounded-lg border p-4"
                                         >
                                             <div className="flex-1">
@@ -352,7 +352,7 @@ export default function DealsShow({ deal }: Props) {
                     )}
 
                     {/* Deal Chain */}
-                    <DealChainVisualization dealId={deal.id} />
+                    <DealChainVisualization dealUuid={deal.uuid} />
                 </div>
             </div>
         </AppLayout>

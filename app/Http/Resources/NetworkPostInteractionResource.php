@@ -16,7 +16,7 @@ class NetworkPostInteractionResource extends JsonResource
             'interaction_type' => $this->interaction_type,
             'comment_text' => $this->comment_text,
             'user' => [
-                'id' => $this->user->id,
+                'uuid' => $this->user->uuid,
                 'name' => $this->user->name,
                 'avatar_path' => $this->user->avatar_path,
                 'headline' => $this->user->headline,

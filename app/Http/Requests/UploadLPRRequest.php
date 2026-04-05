@@ -10,14 +10,13 @@ class UploadLPRRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        // Check if user is GPGO - will be handled by middleware
         return true;
     }
 
     public function rules(): array
     {
         return [
-            'vessel_id' => 'required|exists:vessels,id',
+            'vessel_uuid' => 'required|exists:vessels,uuid',
             'file' => 'required|file|mimes:pdf|max:10240',
         ];
     }

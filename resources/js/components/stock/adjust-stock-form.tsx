@@ -15,7 +15,7 @@ import CompanyUserSearch from '@/components/deals/company-user-search';
 import { Plus, X } from 'lucide-react';
 
 type Vessel = {
-    id: number;
+    uuid: string;
     name: string;
 };
 
@@ -29,7 +29,7 @@ type Props = {
 
 type Transaction = {
     transaction_type: 'purchase' | 'sale';
-    party_company_id: number | null;
+    party_company_uuid: string | null;
     quantity: string;
     rate_per_mt: string;
     date: string;
@@ -39,7 +39,7 @@ export default function AdjustStockForm({ vessel, currentStock }: Props) {
     const [showTransaction, setShowTransaction] = useState(false);
 
     const { data, setData, post, processing, errors, reset } = useForm({
-        vessel_id: vessel.id,
+        vessel_uuid: vessel.uuid,
         total_quantity: currentStock?.total_quantity.toString() || '0',
         sold_quantity: currentStock?.sold_quantity.toString() || '0',
         transaction: null as Transaction | null,
@@ -116,7 +116,7 @@ export default function AdjustStockForm({ vessel, currentStock }: Props) {
                                     if (!showTransaction) {
                                         setData('transaction', {
                                             transaction_type: 'purchase',
-                                            party_company_id: null,
+                                            party_company_uuid: null,
                                             quantity: '',
                                             rate_per_mt: '',
                                             date: new Date().toISOString().split('T')[0],
@@ -177,19 +177,19 @@ export default function AdjustStockForm({ vessel, currentStock }: Props) {
                                     </Label>
                                     <CompanyUserSearch
                                         value=""
-                                        selectedCompanyId={data.transaction.party_company_id}
-                                        onSelect={(companyId) =>
+                                        selectedCompanyUuid={data.transaction.party_company_uuid}
+                                        onSelect={(companyUuid) =>
                                             setData('transaction', {
                                                 ...data.transaction!,
-                                                party_company_id: companyId,
+                                                party_company_uuid: companyUuid,
                                             })
                                         }
                                         placeholder={`Search ${data.transaction.transaction_type === 'purchase' ? 'supplier' : 'buyer'} company...`}
-                                        error={errors['transaction.party_company_id']}
+                                        error={errors['transaction.party_company_uuid']}
                                     />
-                                    {errors['transaction.party_company_id'] && (
+                                    {errors['transaction.party_company_uuid'] && (
                                         <p className="text-sm text-destructive">
-                                            {errors['transaction.party_company_id']}
+                                            {errors['transaction.party_company_uuid']}
                                         </p>
                                     )}
                                 </div>

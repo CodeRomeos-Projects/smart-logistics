@@ -14,25 +14,25 @@ import { format } from 'date-fns';
 
 type Participant = {
     user: {
-        id: number;
+        uuid: string;
         name: string;
     };
     company: {
-        id: number;
+        uuid: string;
         name: string;
     };
     role: string;
 };
 
 type Chat = {
-    id: number;
+    uuid: string;
     chat_type: 'personal' | 'group' | 'broadcast';
     name: string | null;
     participants: Participant[];
 };
 
 type Message = {
-    id: number;
+    uuid: string;
     message_type: 'text' | 'image' | 'document' | 'system';
     content: string | null;
     media_path: string | null;
@@ -40,11 +40,11 @@ type Message = {
     is_pinned: boolean;
     pinned_at: string | null;
     user: {
-        id: number;
+        uuid: string;
         name: string;
     };
     deal: {
-        id: number;
+        uuid: string;
         truck_number: string;
     } | null;
     created_at: string;
@@ -103,7 +103,7 @@ export default function ChatRoom({ chat, messages: messagesProp, pinnedMessages:
         searchTimer.current = setTimeout(async () => {
             setSearchLoading(true);
             try {
-                const url = `${route('chat.search', chat.id)}?q=${encodeURIComponent(searchQ.trim())}`;
+                const url = `${route('chat.search', chat.uuid)}?q=${encodeURIComponent(searchQ.trim())}`;
                 const res = await fetch(url, {
                     headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 });
@@ -124,11 +124,11 @@ export default function ChatRoom({ chat, messages: messagesProp, pinnedMessages:
                 clearTimeout(searchTimer.current);
             }
         };
-    }, [searchQ, chat.id]);
+    }, [searchQ, chat.uuid]);
 
     const Icon = chatTypeIcons[chat.chat_type];
     const otherParticipant = chat.chat_type === 'personal'
-        ? chat.participants.find(p => p.user.id !== auth.user.id)
+        ? chat.participants.find(p => p.user.uuid !== auth.user.uuid)
         : null;
     const displayName = chat.name || otherParticipant?.user.name || 'Chat';
 
@@ -177,7 +177,7 @@ export default function ChatRoom({ chat, messages: messagesProp, pinnedMessages:
                                     </p>
                                     <ul className="space-y-2">
                                         {searchHits.map((m) => (
-                                            <li key={m.id} className="rounded-md border bg-card p-2 text-sm">
+                                            <li key={m.uuid} className="rounded-md border bg-card p-2 text-sm">
                                                 <span className="font-medium">{m.user.name}</span>
                                                 <span className="text-muted-foreground">
                                                     {' '}
@@ -196,10 +196,7 @@ export default function ChatRoom({ chat, messages: messagesProp, pinnedMessages:
 
                     {/* Messages Area */}
                     <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                        <PinnedMessages
-                            pinnedMessages={pinnedMessages}
-                            currentUserId={auth.user.id}
-                        />
+                        <PinnedMessages pinnedMessages={pinnedMessages} />
 
                         {messages.length === 0 ? (
                             <div className="flex items-center justify-center h-full">
@@ -214,9 +211,9 @@ export default function ChatRoom({ chat, messages: messagesProp, pinnedMessages:
                         ) : (
                             messages.map((message) => (
                                 <MessageItem
-                                    key={message.id}
+                                    key={message.uuid}
                                     message={message}
-                                    currentUserId={auth.user.id}
+                                    currentUserUuid={auth.user.uuid}
                                 />
                             ))
                         )}
@@ -224,7 +221,7 @@ export default function ChatRoom({ chat, messages: messagesProp, pinnedMessages:
                     </div>
 
                     {/* Message Input */}
-                    <MessageInput chatId={chat.id} />
+                    <MessageInput chatUuid={chat.uuid} />
                 </div>
             </div>
         </AppLayout>

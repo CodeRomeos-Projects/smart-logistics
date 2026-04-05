@@ -9,9 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 
 type VesselStock = {
-    id: number;
     vessel: {
-        id: number;
+        uuid: string;
         name: string;
         arrival_date: string | null;
     };
@@ -91,7 +90,7 @@ export default function StockIndex({ stock, liftings, activeTab }: Props) {
                             ) : (
                                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                                     {stockList.map((item) => (
-                                        <VesselCard key={item.id} stock={item} />
+                                        <VesselCard key={item.vessel.uuid} stock={item} />
                                     ))}
                                 </div>
                             )}

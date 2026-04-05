@@ -6,22 +6,22 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 
 type Company = {
-    id: number;
+    uuid: string;
     name: string;
 };
 
 type Props = {
     value: string;
-    selectedCompanyId: number | null;
+    selectedCompanyUuid: string | null;
     isNewCompany: boolean;
-    onChange: (companyName: string, companyId: number | null, isNew: boolean) => void;
+    onChange: (companyName: string, companyUuid: string | null, isNew: boolean) => void;
     error?: string;
     disabled?: boolean;
 };
 
 export default function CompanyAutocomplete({
     value,
-    selectedCompanyId,
+    selectedCompanyUuid,
     isNewCompany,
     onChange,
     error,
@@ -78,7 +78,7 @@ export default function CompanyAutocomplete({
 
     const handleSelectCompany = (company: Company | null) => {
         if (company) {
-            onChange(company.name, company.id, false);
+            onChange(company.name, company.uuid, false);
         } else {
             // "New Registration" selected - preserve what was typed
             onChange(inputValue, null, true);
@@ -164,10 +164,10 @@ export default function CompanyAutocomplete({
                                     )}
                                     {companies.map((company) => (
                                         <button
-                                            key={company.id}
+                                            key={company.uuid}
                                             type="button"
                                             onClick={() => handleSelectCompany(company)}
-                                            className={`w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent ${selectedCompanyId === company.id ? 'bg-accent' : ''
+                                            className={`w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent ${selectedCompanyUuid === company.uuid ? 'bg-accent' : ''
                                                 }`}
                                         >
                                             {company.name}
@@ -190,7 +190,7 @@ export default function CompanyAutocomplete({
                     You will be creating a new company and will become the admin.
                 </p>
             )}
-            {selectedCompanyId && !isNewCompany && (
+            {selectedCompanyUuid && !isNewCompany && (
                 <p className="text-sm text-muted-foreground">
                     Joining existing company. Your request will be sent for approval.
                 </p>

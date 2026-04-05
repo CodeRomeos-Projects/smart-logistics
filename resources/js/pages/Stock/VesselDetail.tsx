@@ -10,7 +10,7 @@ import { format } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 type Vessel = {
-    id: number;
+    uuid: string;
     name: string;
     arrival_date: string | null;
     port: string | null;
@@ -33,7 +33,7 @@ type Transaction = {
     rate_per_mt: number | null;
     date: string;
     party_company: {
-        id: number;
+        uuid: string;
         name: string;
     } | null;
 };
@@ -59,7 +59,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 export default function StockVesselDetail({ vessel, stock, transactions, view }: Props) {
     const handleViewChange = (value: string) => {
         router.get(
-            route('stock.vessels.show', vessel.id),
+            route('stock.vessels.show', vessel.uuid),
             { view: value },
             { preserveState: true }
         );

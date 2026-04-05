@@ -4,11 +4,11 @@ import { UserPlus, UserMinus, LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
 
 type Props = {
-    userId: number;
+    userUuid: string;
     initialFollowing: boolean;
 };
 
-export default function FollowButton({ userId, initialFollowing }: Props) {
+export default function FollowButton({ userUuid, initialFollowing }: Props) {
     const [following, setFollowing] = useState(initialFollowing);
     const [processing, setProcessing] = useState(false);
 
@@ -16,7 +16,7 @@ export default function FollowButton({ userId, initialFollowing }: Props) {
         const prev = following;
         setFollowing(!following);
         setProcessing(true);
-        router.post(route('users.follow', userId), {}, {
+        router.post(route('users.follow', userUuid), {}, {
             preserveScroll: true,
             onError: () => setFollowing(prev),
             onFinish: () => setProcessing(false),

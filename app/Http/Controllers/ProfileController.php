@@ -4,32 +4,42 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\NetworkPost;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\RedirectResponse;
 use App\Http\Resources\NetworkPostResource;
 
 class ProfileController extends Controller
 {
-    public function show(int $id = null): Response
+    public function me(): Response
     {
-        $userId = $id ?? Auth::id();
-        $user = User::with(['company', 'followers', 'following'])->findOrFail($userId);
-        
-        $posts = NetworkPost::where('user_id', $user->id)
+        $user = Auth::user();
+        assert($user instanceof User);
+
+        return $this->renderProfile($user);
+    }
+
+    public function show(User $user): Response
+    {
+        return $this->renderProfile($user);
+    }
+
+    private function renderProfile(User $profileUser): Response
+    {
+        $posts = NetworkPost::where('user_id', $profileUser->id)
             ->latest()
             ->with(['user', 'company', 'interactions.user'])
             ->get();
 
         return Inertia::render('Profile/Show', [
-            'profileUser' => $user,
-            'isOwnProfile' => Auth::id() === $user->id,
-            'isFollowing' => Auth::user()->isFollowing($user),
+            'profileUser' => $profileUser,
+            'isOwnProfile' => Auth::id() === $profileUser->id,
+            'isFollowing' => Auth::user()->isFollowing($profileUser),
             'posts' => NetworkPostResource::collection($posts),
         ]);
     }

@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CompanyMember extends Model
 {
-	use SoftDeletes;
+	use HasUuid, SoftDeletes;
 
 	protected $fillable = [
+		'uuid',
 		'company_id',
 		'user_id',
 		'role',
@@ -26,6 +28,10 @@ class CompanyMember extends Model
 	protected $casts = [
 		'requested_at' => 'datetime',
 		'approved_at' => 'datetime',
+	];
+
+	protected $hidden = [
+		'id',
 	];
 
 	public function company(): BelongsTo

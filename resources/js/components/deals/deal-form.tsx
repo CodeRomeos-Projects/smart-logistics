@@ -18,13 +18,13 @@ export default function DealForm({ isTrader = false, onSubmit }: Props) {
         truck_number: '',
         vessel_name: '',
         seller_id: null as number | null,
-        seller_company_id: null as number | null,
+        seller_company_uuid: null as string | null,
         buyer_id: null as number | null,
-        buyer_company_id: null as number | null,
+        buyer_company_uuid: null as string | null,
         remarks: '',
     });
 
-    const handleVesselSelect = useCallback((vessel: { id: number; name: string } | null) => {
+    const handleVesselSelect = useCallback((vessel: { uuid: string; name: string } | null) => {
         if (vessel) {
             setData('vessel_name', vessel.name);
         } else {
@@ -32,16 +32,12 @@ export default function DealForm({ isTrader = false, onSubmit }: Props) {
         }
     }, [setData]);
 
-    const handleSellerCompanySelect = useCallback((companyId: number | null, companyName: string) => {
-        setData('seller_company_id', companyId);
-        // Note: seller_id would need to be selected separately if we have user selection
-        // For now, we'll just set the company
+    const handleSellerCompanySelect = useCallback((companyUuid: string | null, _companyName: string) => {
+        setData('seller_company_uuid', companyUuid);
     }, [setData]);
 
-    const handleBuyerCompanySelect = useCallback((companyId: number | null, companyName: string) => {
-        setData('buyer_company_id', companyId);
-        // Note: buyer_id would need to be selected separately if we have user selection
-        // For now, we'll just set the company
+    const handleBuyerCompanySelect = useCallback((companyUuid: string | null, _companyName: string) => {
+        setData('buyer_company_uuid', companyUuid);
     }, [setData]);
 
     const submit: FormEventHandler = (e) => {
@@ -93,12 +89,12 @@ export default function DealForm({ isTrader = false, onSubmit }: Props) {
                         <Label htmlFor="seller_company">Seller Company *</Label>
                         <CompanyUserSearch
                             value=""
-                            selectedCompanyId={data.seller_company_id}
-                            onSelect={(companyId) => {
-                                setData('seller_company_id', companyId);
+                            selectedCompanyUuid={data.seller_company_uuid}
+                            onSelect={(companyUuid) => {
+                                setData('seller_company_uuid', companyUuid);
                             }}
                             placeholder="Search seller company..."
-                            error={errors.seller_company_id}
+                            error={errors.seller_company_uuid}
                         />
                         {/* {errors.seller_company_id && (
                             <p className="text-sm text-destructive">{errors.seller_company_id}</p>
@@ -110,15 +106,15 @@ export default function DealForm({ isTrader = false, onSubmit }: Props) {
                             <Label htmlFor="buyer_company">Buyer Company (Optional)</Label>
                             <CompanyUserSearch
                                 value=""
-                                selectedCompanyId={data.buyer_company_id}
-                                onSelect={(companyId) => {
-                                    setData('buyer_company_id', companyId);
+                                selectedCompanyUuid={data.buyer_company_uuid}
+                                onSelect={(companyUuid) => {
+                                    setData('buyer_company_uuid', companyUuid);
                                 }}
                                 placeholder="Search buyer company..."
-                                error={errors.buyer_company_id}
+                                error={errors.buyer_company_uuid}
                             />
-                            {errors.buyer_company_id && (
-                                <p className="text-sm text-destructive">{errors.buyer_company_id}</p>
+                            {errors.buyer_company_uuid && (
+                                <p className="text-sm text-destructive">{errors.buyer_company_uuid}</p>
                             )}
                         </div>
                     )}

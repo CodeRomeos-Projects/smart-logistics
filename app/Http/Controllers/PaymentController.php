@@ -37,10 +37,9 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function updateStatus(\App\Http\Requests\SetPaymentStatusRequest $request, int $dealId): RedirectResponse
+    public function updateStatus(\App\Http\Requests\SetPaymentStatusRequest $request, Deal $deal): RedirectResponse
     {
-        $deal = Deal::findOrFail($dealId);
-        $payment = $this->setPaymentStatusAction->execute(
+        $this->setPaymentStatusAction->execute(
             $deal,
             Auth::user(),
             $request->input('payment_status'),
@@ -50,10 +49,9 @@ class PaymentController extends Controller
         return redirect()->back()->with('success', 'Payment status updated');
     }
 
-    public function storeTransaction(StorePaymentTransactionRequest $request, int $payment): RedirectResponse
+    public function storeTransaction(StorePaymentTransactionRequest $request, Payment $payment): RedirectResponse
     {
-        $model = Payment::findOrFail($payment);
-        $this->recordPaymentTransactionAction->execute($model, Auth::user(), $request->validated());
+        $this->recordPaymentTransactionAction->execute($payment, Auth::user(), $request->validated());
 
         return redirect()->back()->with('success', 'Transaction recorded');
     }

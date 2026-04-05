@@ -12,7 +12,7 @@ class MessageResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'uuid' => $this->uuid,
             'message_type' => $this->message_type,
             'content' => $this->content,
             'media_path' => $this->media_path,
@@ -20,14 +20,14 @@ class MessageResource extends JsonResource
             'is_pinned' => $this->is_pinned,
             'pinned_at' => $this->pinned_at?->format('Y-m-d H:i:s'),
             'user' => [
-                'id' => $this->user->id,
+                'uuid' => $this->user->uuid,
                 'name' => $this->user->name,
             ],
-            // Closure: array must not be built eagerly or PHP evaluates $this->deal->id even when the condition fails.
+            // Closure: do not evaluate $this->deal when missing.
             'deal' => $this->when(
                 $this->relationLoaded('deal') && $this->deal !== null,
                 fn () => [
-                    'id' => $this->deal->id,
+                    'uuid' => $this->deal->uuid,
                     'truck_number' => $this->deal->truck_number,
                 ]
             ),

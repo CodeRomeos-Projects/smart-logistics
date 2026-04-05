@@ -1,11 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Pin, X } from 'lucide-react';
+import { Pin } from 'lucide-react';
 import { format } from 'date-fns';
-import MessageItem from './message-item';
 
 type Message = {
-    id: number;
+    uuid: string;
     message_type: 'text' | 'image' | 'document' | 'system';
     content: string | null;
     media_path: string | null;
@@ -13,11 +11,11 @@ type Message = {
     is_pinned: boolean;
     pinned_at: string | null;
     user: {
-        id: number;
+        uuid: string;
         name: string;
     };
     deal: {
-        id: number;
+        uuid: string;
         truck_number: string;
     } | null;
     created_at: string;
@@ -25,11 +23,9 @@ type Message = {
 
 type Props = {
     pinnedMessages: Message[];
-    currentUserId: number;
-    onUnpin?: () => void;
 };
 
-export default function PinnedMessages({ pinnedMessages, currentUserId, onUnpin }: Props) {
+export default function PinnedMessages({ pinnedMessages }: Props) {
     if (pinnedMessages.length === 0) {
         return null;
     }
@@ -47,7 +43,7 @@ export default function PinnedMessages({ pinnedMessages, currentUserId, onUnpin 
             <CardContent className="space-y-2">
                 {pinnedMessages.map((message) => (
                     <div
-                        key={message.id}
+                        key={message.uuid}
                         className="flex items-start gap-2 rounded-lg border p-2 bg-muted/50"
                     >
                         <div className="flex-1 min-w-0">
@@ -65,4 +61,3 @@ export default function PinnedMessages({ pinnedMessages, currentUserId, onUnpin 
         </Card>
     );
 }
-

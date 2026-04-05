@@ -1,22 +1,23 @@
 import { Link } from '@inertiajs/react';
+import { route } from 'ziggy-js';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Truck, Ship, Calendar, User } from 'lucide-react';
 import { format } from 'date-fns';
 
 type Deal = {
-    id: number;
+    uuid: string;
     truck_number: string;
     vessel: {
-        id: number;
+        uuid: string;
         name: string;
     };
     buyer_company: {
-        id: number;
+        uuid: string;
         name: string;
     } | null;
     seller_company: {
-        id: number;
+        uuid: string;
         name: string;
     } | null;
     confirmation_status: 'confirmed' | 'pending' | 'hold';
@@ -38,7 +39,7 @@ const statusColors = {
 
 export default function DealCard({ deal }: Props) {
     return (
-        <Link href={`/deals/${deal.id}`}>
+        <Link href={route('deals.show', deal.uuid)}>
             <Card className="p-4 transition-colors hover:bg-accent/50">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 space-y-2">

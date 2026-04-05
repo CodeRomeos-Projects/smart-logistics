@@ -5,27 +5,27 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 
 class FollowController extends Controller
 {
-    public function toggle(int $id): RedirectResponse
+    public function toggle(User $user): RedirectResponse
     {
-        $userToFollow = User::findOrFail($id);
         $currentUser = Auth::user();
 
-        if ($currentUser->id === $userToFollow->id) {
+        if ($currentUser->id === $user->id) {
             return redirect()->back()->with('error', 'You cannot follow yourself.');
         }
 
-        if ($currentUser->isFollowing($userToFollow)) {
-            $currentUser->following()->detach($userToFollow->id);
+        if ($currentUser->isFollowing($user)) {
+            $currentUser->following()->detach($user->id);
+
             return redirect()->back()->with('success', 'Unfollowed successfully.');
-        } else {
-            $currentUser->following()->attach($userToFollow->id);
-            return redirect()->back()->with('success', 'Followed successfully.');
         }
+
+        $currentUser->following()->attach($user->id);
+
+        return redirect()->back()->with('success', 'Followed successfully.');
     }
 }

@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vessel extends Model
 {
+    use HasUuid;
+
     protected $fillable = [
+        'uuid',
         'name',
         'arrival_date',
         'port',
@@ -22,6 +26,10 @@ class Vessel extends Model
 
     protected $casts = [
         'arrival_date' => 'date',
+    ];
+
+    protected $hidden = [
+        'id',
     ];
 
     public function createdBy(): BelongsTo

@@ -1,14 +1,14 @@
 // Shared types for network/social features
 
 export type PostUser = {
-    id: number;
+    uuid: string;
     name: string;
     avatar_path?: string;
     headline?: string;
 };
 
 export type PostCompany = {
-    id: number;
+    uuid: string;
     name: string;
 };
 
@@ -21,7 +21,7 @@ export type NetworkPostInteraction = {
 };
 
 export type NetworkPost = {
-    id: number;
+    uuid: string;
     content: string;
     image_paths: string[] | null;
     likes_count: number;

@@ -9,7 +9,7 @@ import { Upload, FileText } from 'lucide-react';
 type DocumentType = 'gatepass' | 'sale-bill' | 'purchase-bill';
 
 type Props = {
-    dealId: number;
+    dealUuid: string;
     documentType: DocumentType;
     title: string;
     description?: string;
@@ -21,7 +21,7 @@ const routeMap: Record<DocumentType, string> = {
     'purchase-bill': 'documents.purchase-bill',
 };
 
-export default function DocumentUpload({ dealId, documentType, title, description }: Props) {
+export default function DocumentUpload({ dealUuid, documentType, title, description }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
         document: null as File | null,
     });
@@ -38,7 +38,7 @@ export default function DocumentUpload({ dealId, documentType, title, descriptio
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route(routeMap[documentType], dealId), {
+        post(route(routeMap[documentType], dealUuid), {
             forceFormData: true,
             onSuccess: () => {
                 reset();

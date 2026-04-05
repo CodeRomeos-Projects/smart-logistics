@@ -30,8 +30,10 @@ export interface SharedData {
     [key: string]: unknown;
 }
 
+/** Public user shape (internal numeric id is never exposed to the client). */
 export interface User {
-    id: number;
+    uuid: string;
+    public_key: string;
     name: string;
     email: string | null;
     phone: string;
@@ -40,5 +42,5 @@ export interface User {
     phone_verified_at: string | null;
     created_at: string;
     updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+    [key: string]: unknown;
 }

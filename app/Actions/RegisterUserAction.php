@@ -27,8 +27,8 @@ class RegisterUserAction
 			$company = null;
 			$isNewCompany = $data['company_is_new'] ?? false;
 
-			if (! $isNewCompany && isset($data['company_id'])) {
-				$company = $this->companyRepository->findById((int) $data['company_id']);
+			if (! $isNewCompany && ! empty($data['company_uuid'])) {
+				$company = $this->companyRepository->findByUuid((string) $data['company_uuid']);
 			}
 
 			if (! $company) {

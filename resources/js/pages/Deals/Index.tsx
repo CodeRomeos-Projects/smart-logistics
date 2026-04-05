@@ -69,7 +69,7 @@ export default function DealsIndex({ deals }: Props) {
                                 </Link>
                             </div>
                         ) : (
-                            dealsList.map((deal) => <DealCard key={deal.id} deal={deal} />)
+                            dealsList.map((deal) => <DealCard key={deal.uuid} deal={deal} />)
                         )}
                     </div>
                 </div>

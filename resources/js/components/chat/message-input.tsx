@@ -7,11 +7,11 @@ import { Paperclip, Send, X } from 'lucide-react';
 import { getCsrfToken } from '@/lib/csrf';
 
 type Props = {
-    chatId: number;
+    chatUuid: string;
     onMessageSent?: () => void;
 };
 
-export default function MessageInput({ chatId, onMessageSent }: Props) {
+export default function MessageInput({ chatUuid, onMessageSent }: Props) {
     const [content, setContent] = useState('');
     const [media, setMedia] = useState<File | null>(null);
     const [processing, setProcessing] = useState(false);
@@ -60,7 +60,7 @@ export default function MessageInput({ chatId, onMessageSent }: Props) {
             formData.append('media', media);
         }
         try {
-            const response = await fetch(route('chat.messages.store', chatId), {
+            const response = await fetch(route('chat.messages.store', chatUuid), {
                 method: 'POST',
                 headers: {
                     Accept: 'application/json',

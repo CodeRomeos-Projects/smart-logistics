@@ -16,8 +16,8 @@ import { Loader2, X } from 'lucide-react';
 import { getCsrfToken } from '@/lib/csrf';
 import { cn } from '@/lib/utils';
 
-type UserResult = {
-    id: number;
+export type UserSearchResult = {
+    uuid: string;
     name: string;
 };
 
@@ -25,17 +25,19 @@ type Props = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     defaultType?: 'personal' | 'group' | 'broadcast';
+    /** When set, created chat is passed here and no full-page navigation occurs (e.g. chat widget). */
+    onChatCreated?: (chat: { uuid: string }) => void;
 };
 
-export default function NewChatDialog({ open, onOpenChange, defaultType = 'personal' }: Props) {
+export default function NewChatDialog({ open, onOpenChange, defaultType = 'personal', onChatCreated }: Props) {
     const [chatType, setChatType] = useState<'personal' | 'group' | 'broadcast'>(defaultType);
     const [name, setName] = useState('');
     const [query, setQuery] = useState('');
-    const [results, setResults] = useState<UserResult[]>([]);
+    const [results, setResults] = useState<UserSearchResult[]>([]);
     const [loading, setLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [selected, setSelected] = useState<UserResult[]>([]);
+    const [selected, setSelected] = useState<UserSearchResult[]>([]);
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
@@ -64,11 +66,11 @@ export default function NewChatDialog({ open, onOpenChange, defaultType = 'perso
                     params: { q: query },
                     headers: { Accept: 'application/json' },
                 });
-                const raw = payload as { data?: UserResult[] | { data?: UserResult[] } };
+                const raw = payload as { data?: UserSearchResult[] | { data?: UserSearchResult[] } };
                 const list = Array.isArray(raw.data)
                     ? raw.data
                     : raw.data && typeof raw.data === 'object' && 'data' in raw.data
-                      ? (raw.data as { data: UserResult[] }).data
+                      ? (raw.data as { data: UserSearchResult[] }).data
                       : [];
                 setResults(list);
             } catch {
@@ -84,14 +86,14 @@ export default function NewChatDialog({ open, onOpenChange, defaultType = 'perso
         };
     }, [query]);
 
-    const toggleUser = (user: UserResult) => {
+    const toggleUser = (user: UserSearchResult) => {
         if (chatType === 'personal') {
             setSelected([user]);
             return;
         }
-        const exists = selected.some((u) => u.id === user.id);
+        const exists = selected.some((u) => u.uuid === user.uuid);
         if (exists) {
-            setSelected(selected.filter((u) => u.id !== user.id));
+            setSelected(selected.filter((u) => u.uuid !== user.uuid));
         } else {
             setSelected([...selected, user]);
         }
@@ -99,7 +101,7 @@ export default function NewChatDialog({ open, onOpenChange, defaultType = 'perso
 
     const handleCreate = async () => {
         setError(null);
-        const participants = selected.map((u) => u.id);
+        const participants = selected.map((u) => u.uuid);
         if (participants.length < 1) {
             setError('Select at least one person.');
             return;
@@ -111,7 +113,7 @@ export default function NewChatDialog({ open, onOpenChange, defaultType = 'perso
 
         setSubmitting(true);
         try {
-            const { data } = await axios.post<{ chat: { id: number } }>(
+            const { data } = await axios.post<{ chat: { uuid: string } }>(
                 route('chat.store'),
                 {
                     chat_type: chatType,
@@ -127,7 +129,11 @@ export default function NewChatDialog({ open, onOpenChange, defaultType = 'perso
                 }
             );
             onOpenChange(false);
-            router.visit(route('chat.show', data.chat.id));
+            if (onChatCreated) {
+                onChatCreated({ uuid: data.chat.uuid });
+            } else {
+                router.visit(route('chat.show', data.chat.uuid));
+            }
         } catch (e: unknown) {
             const err = e as { response?: { data?: { message?: string } } };
             setError(err.response?.data?.message || 'Could not create chat.');
@@ -196,12 +202,12 @@ export default function NewChatDialog({ open, onOpenChange, defaultType = 'perso
                         {results.length > 0 && (
                             <ul className="max-h-40 overflow-auto rounded-md border bg-popover text-popover-foreground shadow-sm">
                                 {results.map((u) => (
-                                    <li key={u.id}>
+                                    <li key={u.uuid}>
                                         <button
                                             type="button"
                                             className={cn(
                                                 'flex w-full items-center px-3 py-2 text-left text-sm hover:bg-accent',
-                                                selected.some((s) => s.id === u.id) && 'bg-accent'
+                                                selected.some((s) => s.uuid === u.uuid) && 'bg-accent'
                                             )}
                                             onClick={() => toggleUser(u)}
                                         >
@@ -217,7 +223,7 @@ export default function NewChatDialog({ open, onOpenChange, defaultType = 'perso
                         <div className="flex flex-wrap gap-2">
                             {selected.map((u) => (
                                 <span
-                                    key={u.id}
+                                    key={u.uuid}
                                     className="inline-flex items-center gap-1 rounded-full border bg-muted px-2 py-0.5 text-sm"
                                 >
                                     {u.name}
@@ -225,7 +231,7 @@ export default function NewChatDialog({ open, onOpenChange, defaultType = 'perso
                                         <button
                                             type="button"
                                             className="rounded-full p-0.5 hover:bg-background"
-                                            onClick={() => setSelected(selected.filter((x) => x.id !== u.id))}
+                                            onClick={() => setSelected(selected.filter((x) => x.uuid !== u.uuid))}
                                             aria-label="Remove"
                                         >
                                             <X className="h-3 w-3" />

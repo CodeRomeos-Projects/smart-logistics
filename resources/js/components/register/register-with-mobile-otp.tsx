@@ -49,7 +49,7 @@ type RegisterForm = {
     phone: string;
     company_name: string;
     company_is_new: boolean;
-    company_id: number | null;
+    company_uuid: string | null;
     designation: string;
     gst_number?: string;
     address: string;
@@ -78,7 +78,7 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
         phone: '',
         company_name: '',
         company_is_new: true,
-        company_id: null,
+        company_uuid: null,
         designation: '',
         gst_number: '',
         address: '',
@@ -104,12 +104,12 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
     };
 
     const handleCompanyChange = useCallback(
-        (companyName: string, companyId: number | null, isNew: boolean) => {
+        (companyName: string, companyUuid: string | null, isNew: boolean) => {
             setIsNewCompany(isNew);
             setData((prevData) => ({
                 ...prevData,
                 company_name: companyName,
-                company_id: companyId,
+                company_uuid: companyUuid,
                 company_is_new: isNew,
             }));
         },
@@ -189,10 +189,10 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
             {!isNewCompany ? (
                 <CompanyAutocomplete
                     value={data.company_name}
-                    selectedCompanyId={data.company_id}
+                    selectedCompanyUuid={data.company_uuid}
                     isNewCompany={isNewCompany}
                     onChange={handleCompanyChange}
-                    error={errors.company_name || errors.company_id}
+                    error={errors.company_name || errors.company_uuid}
                     disabled={processing}
                 />
             ) : (

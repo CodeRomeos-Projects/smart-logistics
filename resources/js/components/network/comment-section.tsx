@@ -9,11 +9,11 @@ import type { SharedData } from '@/types';
 import { getUserInitials, formatRelativeDate, storageUrl } from '@/lib/social-utils';
 
 type Props = {
-    postId: number;
+    postUuid: string;
     comments: NetworkPostInteraction[];
 };
 
-export default function CommentSection({ postId, comments }: Props) {
+export default function CommentSection({ postUuid, comments }: Props) {
     const { auth } = usePage<SharedData>().props;
     const [comment, setComment] = useState('');
     const [processing, setProcessing] = useState(false);
@@ -24,7 +24,7 @@ export default function CommentSection({ postId, comments }: Props) {
 
         setProcessing(true);
         router.post(
-            route('network.posts.comment', postId),
+            route('network.posts.comment', postUuid),
             { comment: comment.trim() },
             {
                 preserveScroll: true,
@@ -79,7 +79,7 @@ export default function CommentSection({ postId, comments }: Props) {
                 ) : (
                     comments.map((c) => (
                         <div key={c.id} className="flex gap-2.5 group">
-                            <Link href={route('profile.show', c.user.id)}>
+                            <Link href={route('profile.show', c.user.uuid)}>
                                 <Avatar className="h-8 w-8 border border-border/50 mt-1 cursor-pointer">
                                     <AvatarImage src={storageUrl(c.user.avatar_path)} />
                                     <AvatarFallback className="text-xs">{getUserInitials(c.user.name)}</AvatarFallback>
@@ -88,7 +88,7 @@ export default function CommentSection({ postId, comments }: Props) {
                             <div className="flex flex-col flex-1">
                                 <div className="bg-muted/60 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm leading-relaxed">
                                     <div className="flex items-center justify-between gap-4 mb-0.5">
-                                        <Link href={route('profile.show', c.user.id)} className="font-semibold hover:underline hover:text-primary transition-colors text-[13px]">
+                                        <Link href={route('profile.show', c.user.uuid)} className="font-semibold hover:underline hover:text-primary transition-colors text-[13px]">
                                             {c.user.name}
                                         </Link>
                                     </div>

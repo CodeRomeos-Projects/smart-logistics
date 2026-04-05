@@ -12,9 +12,8 @@ class StockResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
             'vessel' => [
-                'id' => $this->vessel->id,
+                'uuid' => $this->vessel->uuid,
                 'name' => $this->vessel->name,
                 'arrival_date' => $this->vessel->arrival_date?->format('Y-m-d'),
             ],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Resources\UserResource;
+use App\Models\Company;
 use App\Repositories\UserRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,7 +32,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function searchByCompany(Request $request, int $companyId): JsonResponse
+    public function searchByCompany(Request $request, Company $company): JsonResponse
     {
         $query = $request->input('q', '');
 
@@ -39,11 +40,10 @@ class UserController extends Controller
             return response()->json(['data' => []]);
         }
 
-        $users = $this->userRepository->searchByCompany($companyId, $query, 10);
+        $users = $this->userRepository->searchByCompany($company->id, $query, 10);
 
         return response()->json([
             'data' => UserResource::collection($users),
         ]);
     }
 }
-
