@@ -33,7 +33,7 @@ class RegisterRequest extends FormRequest
 			'user_type' => ['required', Rule::enum(UserType::class)],
 			'company_name' => 'required|string|max:255',
 			'company_is_new' => 'required|boolean',
-			'company_uuid' => 'required_if:company_is_new,false|exists:companies,uuid',
+			'company_uuid' => 'required_if:company_is_new,false|nullable|exists:companies,uuid',
 			'designation' => 'required_if:company_is_new,false|nullable|string|max:255',
 			'verification_document' => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:5120', // 5MB max
 		];
