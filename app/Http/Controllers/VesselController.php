@@ -26,6 +26,23 @@ class VesselController extends Controller
         ]);
     }
 
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'arrival_date' => 'nullable|date',
+            'port' => 'nullable|string|max:255',
+            'total_capacity' => 'required|numeric|min:0.01',
+        ]);
+
+        $validated['status'] = 'active';
+        $validated['created_by'] = \Illuminate\Support\Facades\Auth::id();
+
+        \App\Models\Vessel::create($validated);
+
+        return redirect()->back()->with('success', 'Vessel created successfully.');
+    }
+
     public function search(Request $request): JsonResponse
     {
         $query = $request->input('q', '');

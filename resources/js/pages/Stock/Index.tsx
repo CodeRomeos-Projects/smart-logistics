@@ -7,6 +7,7 @@ import AdjustLiftingForm from '@/components/stock/adjust-lifting-form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
+import AddVesselDialog from '@/components/vessels/add-vessel-dialog';
 
 type VesselStock = {
     vessel: {
@@ -67,11 +68,14 @@ export default function StockIndex({ stock, liftings, activeTab }: Props) {
             <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
                 <div className="mx-auto w-full max-w-6xl space-y-6">
                     {/* Header */}
-                    <div>
-                        <h1 className="text-2xl font-bold">Stock Management</h1>
-                        <p className="text-muted-foreground">
-                            Track and manage your stock quantities and lifting records
-                        </p>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <h1 className="text-2xl font-bold">Stock Management</h1>
+                            <p className="text-muted-foreground">
+                                Track and manage your stock quantities and lifting records
+                            </p>
+                        </div>
+                        <AddVesselDialog />
                     </div>
 
                     {/* Tabs */}

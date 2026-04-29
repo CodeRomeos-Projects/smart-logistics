@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Eye, Ship } from 'lucide-react';
 import { PaginatedData } from '@/types/pagination';
+import AddVesselDialog from '@/components/vessels/add-vessel-dialog';
 
 interface Vessel {
     uuid: string;
@@ -49,6 +50,7 @@ export default function VesselsIndex({ vessels }: Props) {
                             Manage and view all incoming vessels and their cargo.
                         </p>
                     </div>
+                    <AddVesselDialog />
                 </div>
 
                 <Card>

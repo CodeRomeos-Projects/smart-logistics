@@ -56,6 +56,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Vessels
     Route::get('vessels', [\App\Http\Controllers\VesselController::class, 'index'])->name('vessels.index');
+    Route::post('vessels', [\App\Http\Controllers\VesselController::class, 'store'])->name('vessels.store');
 
     // Chat (specific routes before chat/{chat})
     Route::get('chat', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
