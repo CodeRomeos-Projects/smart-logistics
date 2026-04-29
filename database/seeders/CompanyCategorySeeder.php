@@ -16,23 +16,19 @@ class CompanyCategorySeeder extends Seeder
 	public function run(): void
 	{
 
-		CompanyCategory::create([
-			'name' => 'Trader',
+		CompanyCategory::firstOrCreate(['name' => 'Trader'], [
 			'description' => 'Trader',
 		]);
 
-		CompanyCategory::create([
-			'name' => 'End User',
+		CompanyCategory::firstOrCreate(['name' => 'End User'], [
 			'description' => 'End User',
 		]);
 
-		CompanyCategory::create([
-			'name' => 'Transporter',
+		CompanyCategory::firstOrCreate(['name' => 'Transporter'], [
 			'description' => 'Transporter',
 		]);
 
-		CompanyCategory::create([
-			'name' => 'Portal',
+		CompanyCategory::firstOrCreate(['name' => 'Portal'], [
 			'description' => 'Portal',
 		]);
 	}

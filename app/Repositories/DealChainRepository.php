@@ -24,8 +24,8 @@ class DealChainRepository
                 'visible_to_seller' => true,
             ]);
 
-            // If seller exists, create their chain entry
-            if ($deal->seller_company_id) {
+            // If seller exists and is not the creator, create their chain entry
+            if ($deal->seller_company_id && $deal->seller_company_id !== $deal->creator_company_id) {
                 DealChain::create([
                     'deal_id' => $deal->id,
                     'company_id' => $deal->seller_company_id,
@@ -39,7 +39,7 @@ class DealChainRepository
         });
     }
 
-    public function getVisibleDeals(int $companyId): \Illuminate\Database\Eloquent\Collection
+    public function getVisibleDeals(int $companyId): \Illuminate\Support\Collection
     {
         return DealChain::where('company_id', $companyId)
             ->with(['deal.vessel', 'deal.buyer', 'deal.seller'])
