@@ -23,7 +23,7 @@ const routeMap: Record<DocumentType, string> = {
 
 export default function DocumentUpload({ dealUuid, documentType, title, description }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
-        document: null as File | null,
+        file: null as File | null,
     });
 
     const [fileName, setFileName] = useState<string>('');
@@ -31,7 +31,7 @@ export default function DocumentUpload({ dealUuid, documentType, title, descript
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            setData('document', file);
+            setData('file', file);
             setFileName(file.name);
         }
     };
@@ -64,7 +64,7 @@ export default function DocumentUpload({ dealUuid, documentType, title, descript
                                 accept=".pdf,.jpg,.jpeg,.png"
                                 onChange={handleFileChange}
                                 className="cursor-pointer"
-                                aria-invalid={errors.document ? 'true' : 'false'}
+                                aria-invalid={errors.file ? 'true' : 'false'}
                             />
                             {fileName && (
                                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -73,13 +73,13 @@ export default function DocumentUpload({ dealUuid, documentType, title, descript
                                 </div>
                             )}
                         </div>
-                        {errors.document && (
-                            <p className="text-sm text-destructive">{errors.document}</p>
+                        {errors.file && (
+                            <p className="text-sm text-destructive">{errors.file}</p>
                         )}
                     </div>
 
                     <div className="flex justify-end">
-                        <Button type="submit" disabled={processing || !data.document}>
+                        <Button type="submit" disabled={processing || !data.file}>
                             <Upload className="mr-2 h-4 w-4" />
                             {processing ? 'Uploading...' : 'Upload Document'}
                         </Button>

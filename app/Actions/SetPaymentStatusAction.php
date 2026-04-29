@@ -39,7 +39,14 @@ class SetPaymentStatusAction
             );
 
             // Update payment status
-            $updateData = ['payment_status' => $status];
+            $updateData = [
+                'payment_status' => $status,
+                'amount' => $data['amount'] ?? 0,
+            ];
+
+            if (array_key_exists('notes', $data)) {
+                $updateData['notes'] = $data['notes'];
+            }
 
             if ($status === 'credit' || $status === 'partial') {
                 $updateData['due_date'] = $data['due_date'] ?? null;
