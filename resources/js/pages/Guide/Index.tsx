@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { 
     Ship, Briefcase, FileText, IndianRupee, ArrowRight, ShieldCheck, 
     Truck, Anchor, FileCheck, Banknote, ReceiptText, 
-    BookOpen, BarChart3, MessageSquare, Globe, ArrowDown, ListOrdered, Scale, Pin, BellRing, Share2
+    BookOpen, BarChart3, MessageSquare, Globe, ListOrdered, Scale, Pin, BellRing, Share2
 } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -73,9 +73,145 @@ export default function GuideIndex() {
 
                 <Separator />
 
+                {/* Step-by-Step Action Guide */}
+                <div className="space-y-6">
+                    <h2 className="text-3xl font-bold tracking-tight">Step-by-Step Action Guide</h2>
+                    <p className="text-muted-foreground text-lg">Follow these chronological steps to complete a full transaction lifecycle.</p>
+                    
+                    <div className="relative border-l-2 border-primary/30 ml-4 md:ml-8 space-y-10 pb-4 mt-8">
+                        
+                        {/* Step 1 */}
+                        <div className="relative pl-8 md:pl-12">
+                            <div className="absolute -left-[17px] top-0 bg-teal-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shadow-md ring-4 ring-background">1</div>
+                            <Card className="border-l-4 border-l-teal-500">
+                                <CardHeader className="pb-3">
+                                    <CardTitle className="text-xl">Register the Vessel (Stock Setup)</CardTitle>
+                                    <CardDescription>Log the incoming cargo into the system so it can be sold.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="bg-muted/40 p-4 rounded-lg space-y-3">
+                                        <div className="flex items-center gap-2 font-semibold"><ArrowRight className="h-4 w-4" /> Go to the <Badge variant="secondary">Stock</Badge> module and click "Add Vessel".</div>
+                                        <Separator />
+                                        <div className="grid md:grid-cols-3 gap-4 text-sm pt-2">
+                                            <div><span className="font-semibold">Vessel Name:</span> The ship's ID (e.g., MV Ocean Carrier).</div>
+                                            <div><span className="font-semibold">Total Capacity:</span> Total metric tons arriving.</div>
+                                            <div><span className="font-semibold">Arrival Date:</span> When the ship docked.</div>
+                                        </div>
+                                        <div className="text-sm mt-4 p-3 bg-teal-50 dark:bg-teal-950/20 text-teal-800 dark:text-teal-200 rounded">
+                                            <strong>Result:</strong> The platform now has available stock ready to be distributed.
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+
+                        {/* Step 2 */}
+                        <div className="relative pl-8 md:pl-12">
+                            <div className="absolute -left-[17px] top-0 bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shadow-md ring-4 ring-background">2</div>
+                            <Card className="border-l-4 border-l-blue-500">
+                                <CardHeader className="pb-3">
+                                    <CardTitle className="text-xl">Create a Deal (Trading)</CardTitle>
+                                    <CardDescription>Assign specific cargo to a buyer and seller.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="bg-muted/40 p-4 rounded-lg space-y-3">
+                                        <div className="flex items-center gap-2 font-semibold"><ArrowRight className="h-4 w-4" /> Go to the <Badge variant="secondary">Deals</Badge> module and click "Create Deal".</div>
+                                        <Separator />
+                                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm pt-2">
+                                            <div><span className="font-semibold">Vessel:</span> Select the vessel from Step 1.</div>
+                                            <div><span className="font-semibold">Seller:</span> The company providing the stock.</div>
+                                            <div><span className="font-semibold">Buyer:</span> The company purchasing the stock.</div>
+                                            <div><span className="font-semibold">Truck Number:</span> The vehicle ID assigned to transport it.</div>
+                                        </div>
+                                        <div className="text-sm mt-4 p-3 bg-blue-50 dark:bg-blue-950/20 text-blue-800 dark:text-blue-200 rounded">
+                                            <strong>Result:</strong> A draft Deal is created. The Trader must review it and change the <em>Confirmation Status</em> to <strong>Confirmed</strong> to lock it in.
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+
+                        {/* Step 3 */}
+                        <div className="relative pl-8 md:pl-12">
+                            <div className="absolute -left-[17px] top-0 bg-orange-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shadow-md ring-4 ring-background">3</div>
+                            <Card className="border-l-4 border-l-orange-500">
+                                <CardHeader className="pb-3">
+                                    <CardTitle className="text-xl">Generate Gate Pass (Dispatch & Lifting)</CardTitle>
+                                    <CardDescription>Prove the cargo has left the port to automatically deduct stock.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="bg-muted/40 p-4 rounded-lg space-y-3">
+                                        <div className="flex items-center gap-2 font-semibold"><ArrowRight className="h-4 w-4" /> Open the specific <Badge variant="secondary">Deal</Badge> and find the "Gate Pass" uploader.</div>
+                                        <Separator />
+                                        <div className="grid gap-4 text-sm pt-2">
+                                            <div><span className="font-semibold">Upload Document:</span> Select the scanned PDF or image of the physical gate pass given to the truck driver.</div>
+                                        </div>
+                                        <div className="text-sm mt-4 p-3 bg-orange-50 dark:bg-orange-950/20 text-orange-800 dark:text-orange-200 rounded">
+                                            <strong>Result:</strong> Once uploaded, the system generates a <strong>Lifting</strong> record and automatically deducts that cargo's weight from the Vessel's <em>Available Stock</em>.
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+
+                        {/* Step 4 */}
+                        <div className="relative pl-8 md:pl-12">
+                            <div className="absolute -left-[17px] top-0 bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shadow-md ring-4 ring-background">4</div>
+                            <Card className="border-l-4 border-l-indigo-500">
+                                <CardHeader className="pb-3">
+                                    <CardTitle className="text-xl">Upload Tax Bills (Accounting)</CardTitle>
+                                    <CardDescription>Attach official invoices to the deal for compliance.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="bg-muted/40 p-4 rounded-lg space-y-3">
+                                        <div className="flex items-center gap-2 font-semibold"><ArrowRight className="h-4 w-4" /> On the <Badge variant="secondary">Deal Details</Badge> page, locate the Sale & Purchase Bill uploaders.</div>
+                                        <Separator />
+                                        <div className="grid md:grid-cols-2 gap-4 text-sm pt-2">
+                                            <div><span className="font-semibold">Sale Bill:</span> Uploaded by the Seller (Invoice given to the Buyer).</div>
+                                            <div><span className="font-semibold">Purchase Bill:</span> Uploaded by the Buyer (For internal accounting).</div>
+                                        </div>
+                                        <div className="text-sm mt-4 p-3 bg-indigo-50 dark:bg-indigo-950/20 text-indigo-800 dark:text-indigo-200 rounded">
+                                            <strong>Result:</strong> Both parties have the necessary legal paperwork to initiate the financial transfer.
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+
+                        {/* Step 5 */}
+                        <div className="relative pl-8 md:pl-12">
+                            <div className="absolute -left-[17px] top-0 bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shadow-md ring-4 ring-background">5</div>
+                            <Card className="border-l-4 border-l-green-500">
+                                <CardHeader className="pb-3">
+                                    <CardTitle className="text-xl">Update Payment Ledger (Clearance)</CardTitle>
+                                    <CardDescription>Log the receipt of funds to finalize the transaction.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="bg-muted/40 p-4 rounded-lg space-y-3">
+                                        <div className="flex items-center gap-2 font-semibold"><ArrowRight className="h-4 w-4" /> On the <Badge variant="secondary">Deal Details</Badge> page, the <strong>Seller</strong> scrolls to the "Payment Status" section.</div>
+                                        <Separator />
+                                        <div className="grid md:grid-cols-3 gap-4 text-sm pt-2">
+                                            <div><span className="font-semibold">Status:</span> Change from Pending to <strong>Partial</strong> or <strong>Cleared</strong>.</div>
+                                            <div><span className="font-semibold">Amount (₹):</span> Enter the exact money received in the bank.</div>
+                                            <div><span className="font-semibold">Due Date:</span> If Partial/Credit, set the deadline for the remainder.</div>
+                                        </div>
+                                        <div className="text-sm mt-4 p-3 bg-green-50 dark:bg-green-950/20 text-green-800 dark:text-green-200 rounded">
+                                            <strong>Result:</strong> The payment is permanently logged in the <strong>Ledger</strong>. If marked "Cleared", the deal is fully finalized and financially closed!
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </div>
+
+                    </div>
+                </div>
+
+                <Separator />
+
                 {/* Deep Dive Tabs */}
                 <div className="space-y-6">
-                    <h2 className="text-3xl font-bold tracking-tight">Module Deep Dive</h2>
+                    <h2 className="text-3xl font-bold tracking-tight">Module Deep Dive Reference</h2>
+                    <p className="text-muted-foreground text-lg">Use these tabs for a comprehensive glossary of every field across all modules.</p>
                     
                     <Tabs defaultValue="deals" className="w-full">
                         <TabsList className="grid w-full grid-cols-2 lg:grid-cols-7 lg:h-14 mb-16 lg:mb-4 gap-2 lg:gap-0">
