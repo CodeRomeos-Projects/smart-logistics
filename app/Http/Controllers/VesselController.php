@@ -15,6 +15,17 @@ class VesselController extends Controller
     ) {
     }
 
+    public function index(Request $request)
+    {
+        $vessels = \App\Models\Vessel::with('createdBy')
+            ->latest()
+            ->paginate(15);
+
+        return \Inertia\Inertia::render('Vessels/Index', [
+            'vessels' => \App\Http\Resources\VesselResource::collection($vessels),
+        ]);
+    }
+
     public function search(Request $request): JsonResponse
     {
         $query = $request->input('q', '');
