@@ -12,6 +12,16 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 
+import { format } from 'date-fns';
+import { CalendarIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Calendar } from '@/components/ui/calendar';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
+
 export type PaymentStatusValue = 'pending' | 'cleared' | 'credit' | 'partial';
 
 type Props = {
@@ -115,14 +125,32 @@ export default function PaymentStatusSelector({
                     </div>
 
                     {needsDueDate && (
-                        <div className="space-y-2">
+                        <div className="flex flex-col space-y-2">
                             <Label htmlFor="due_date">Due date</Label>
-                            <Input
-                                id="due_date"
-                                type="date"
-                                value={data.due_date}
-                                onChange={(e) => setData('due_date', e.target.value)}
-                            />
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        id="due_date"
+                                        variant={'outline'}
+                                        className={cn(
+                                            'w-full justify-start text-left font-normal',
+                                            !data.due_date && 'text-muted-foreground'
+                                        )}
+                                    >
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {data.due_date ? format(new Date(data.due_date), 'PPP') : <span>Pick a date</span>}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-full0" align="start">
+                                    <Calendar
+                                        className="w-full"
+                                        mode="single"
+                                        selected={data.due_date ? new Date(data.due_date) : undefined}
+                                        onSelect={(date) => setData('due_date', date ? format(date, 'yyyy-MM-dd') : '')}
+                                        initialFocus
+                                    />
+                                </PopoverContent>
+                            </Popover>
                             {errors.due_date && (
                                 <p className="text-sm text-destructive">{errors.due_date}</p>
                             )}
