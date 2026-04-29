@@ -71,6 +71,10 @@ type Deal = {
     payments?: {
         data: Payment[];
     } | Payment[];
+    permissions: {
+        can_set_payment_status: boolean;
+        can_set_confirmation_status: boolean;
+    };
 };
 
 type Props = {
@@ -213,18 +217,22 @@ export default function DealsShow({ deal }: Props) {
 
                         {/* Status Management */}
                         <div className="space-y-6">
-                            <ConfirmationStatusSelector
-                                dealUuid={deal.uuid}
-                                currentStatus={deal.confirmation_status}
-                            />
-                            <PaymentStatusSelector
-                                dealUuid={deal.uuid}
-                                currentStatus={paymentsList[0]?.payment_status}
-                                defaultAmount={paymentsList[0]?.amount}
-                                defaultDueDate={paymentsList[0]?.due_date}
-                                defaultRemaining={paymentsList[0]?.remaining_amount ?? undefined}
-                                defaultNotes={paymentsList[0]?.notes}
-                            />
+                            {deal.permissions?.can_set_confirmation_status && (
+                                <ConfirmationStatusSelector
+                                    dealUuid={deal.uuid}
+                                    currentStatus={deal.confirmation_status}
+                                />
+                            )}
+                            {deal.permissions?.can_set_payment_status && (
+                                <PaymentStatusSelector
+                                    dealUuid={deal.uuid}
+                                    currentStatus={paymentsList[0]?.payment_status}
+                                    defaultAmount={paymentsList[0]?.amount}
+                                    defaultDueDate={paymentsList[0]?.due_date}
+                                    defaultRemaining={paymentsList[0]?.remaining_amount ?? undefined}
+                                    defaultNotes={paymentsList[0]?.notes}
+                                />
+                            )}
                         </div>
                     </div>
 

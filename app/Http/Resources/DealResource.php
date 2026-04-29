@@ -43,6 +43,10 @@ class DealResource extends JsonResource
             'documents' => DocumentResource::collection($this->whenLoaded('documents')),
             'payments' => PaymentResource::collection($this->whenLoaded('payments')),
             'rates' => $this->whenLoaded('rates'),
+            'permissions' => [
+                'can_set_payment_status' => $request->user()?->company_id === $this->seller_company_id,
+                'can_set_confirmation_status' => $request->user()?->isTrader() && $request->user()?->company_id === $this->creator_company_id,
+            ],
         ];
     }
 }
