@@ -65,12 +65,12 @@ type Deal = {
     remarks: string | null;
     loading_number: string | null;
     created_at: string;
-    documents: {
+    documents?: {
         data: Document[];
-    };
-    payments: {
+    } | Document[];
+    payments?: {
         data: Payment[];
-    };
+    } | Payment[];
 };
 
 type Props = {
@@ -109,8 +109,8 @@ function unwrapTxns(p: Payment): TimelineTxn[] {
 }
 
 export default function DealsShow({ deal }: Props) {
-    const documentsList = deal.documents.data;
-    const paymentsList = deal.payments.data;
+    const documentsList = Array.isArray(deal.documents) ? deal.documents : (deal.documents?.data || []);
+    const paymentsList = Array.isArray(deal.payments) ? deal.payments : (deal.payments?.data || []);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>

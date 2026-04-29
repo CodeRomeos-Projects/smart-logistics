@@ -84,7 +84,7 @@ class DealController extends Controller
         }
 
         return Inertia::render('Deals/Show', [
-            'deal' => new DealResource($deal),
+            'deal' => (new DealResource($deal))->resolve(),
         ]);
     }
 
