@@ -7,7 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { 
     Ship, Briefcase, FileText, IndianRupee, ArrowRight, ShieldCheck, 
-    Truck, Anchor, FileCheck, Banknote, ReceiptText
+    Truck, Anchor, FileCheck, Banknote, ReceiptText, 
+    BookOpen, BarChart3, MessageSquare, Globe, ArrowDown, ListOrdered, Scale, Pin, BellRing, Share2
 } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -22,7 +23,7 @@ export default function GuideIndex() {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Platform Guide" />
             
-            <div className="mx-auto w-full max-w-6xl space-y-12 p-4 py-8 md:p-8">
+            <div className="mx-auto w-full max-w-7xl space-y-12 p-4 py-8 md:p-8">
                 {/* Header Section */}
                 <div className="space-y-4 text-center">
                     <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl">
@@ -43,28 +44,28 @@ export default function GuideIndex() {
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-col md:flex-row items-center justify-between gap-4 py-4">
-                            <div className="flex flex-col items-center text-center space-y-2 w-full md:w-1/4">
+                            <div className="flex flex-col items-center text-center space-y-2 w-full md:w-1/5">
                                 <div className="p-4 bg-teal-100 dark:bg-teal-900/40 rounded-full"><Ship className="h-8 w-8 text-teal-600 dark:text-teal-400" /></div>
-                                <span className="font-semibold">1. Vessel Arrival</span>
-                                <span className="text-xs text-muted-foreground">Ship docks & stock is logged</span>
+                                <span className="font-semibold">1. Vessel & Stock</span>
+                                <span className="text-xs text-muted-foreground">Ship docks & capacity logged</span>
                             </div>
                             <ArrowRight className="h-6 w-6 text-muted-foreground hidden md:block" />
-                            <div className="flex flex-col items-center text-center space-y-2 w-full md:w-1/4">
+                            <div className="flex flex-col items-center text-center space-y-2 w-full md:w-1/5">
                                 <div className="p-4 bg-blue-100 dark:bg-blue-900/40 rounded-full"><Briefcase className="h-8 w-8 text-blue-600 dark:text-blue-400" /></div>
                                 <span className="font-semibold">2. Deal Creation</span>
                                 <span className="text-xs text-muted-foreground">Trader links Buyer & Seller</span>
                             </div>
                             <ArrowRight className="h-6 w-6 text-muted-foreground hidden md:block" />
-                            <div className="flex flex-col items-center text-center space-y-2 w-full md:w-1/4">
+                            <div className="flex flex-col items-center text-center space-y-2 w-full md:w-1/5">
                                 <div className="p-4 bg-orange-100 dark:bg-orange-900/40 rounded-full"><Truck className="h-8 w-8 text-orange-600 dark:text-orange-400" /></div>
-                                <span className="font-semibold">3. Dispatch & Docs</span>
-                                <span className="text-xs text-muted-foreground">Gate Pass & Bills uploaded</span>
+                                <span className="font-semibold">3. Lifting & Docs</span>
+                                <span className="text-xs text-muted-foreground">Gate Pass cuts Stock, lifting happens</span>
                             </div>
                             <ArrowRight className="h-6 w-6 text-muted-foreground hidden md:block" />
-                            <div className="flex flex-col items-center text-center space-y-2 w-full md:w-1/4">
-                                <div className="p-4 bg-green-100 dark:bg-green-900/40 rounded-full"><IndianRupee className="h-8 w-8 text-green-600 dark:text-green-400" /></div>
-                                <span className="font-semibold">4. Payment</span>
-                                <span className="text-xs text-muted-foreground">Seller clears the invoice</span>
+                            <div className="flex flex-col items-center text-center space-y-2 w-full md:w-1/5">
+                                <div className="p-4 bg-green-100 dark:bg-green-900/40 rounded-full"><BookOpen className="h-8 w-8 text-green-600 dark:text-green-400" /></div>
+                                <span className="font-semibold">4. Payment & Ledger</span>
+                                <span className="text-xs text-muted-foreground">Transactions tracked in Ledger</span>
                             </div>
                         </div>
                     </CardContent>
@@ -77,11 +78,14 @@ export default function GuideIndex() {
                     <h2 className="text-3xl font-bold tracking-tight">Module Deep Dive</h2>
                     
                     <Tabs defaultValue="deals" className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:h-14">
-                            <TabsTrigger value="deals" className="text-base gap-2"><Briefcase className="h-4 w-4" /> Deals</TabsTrigger>
-                            <TabsTrigger value="vessels" className="text-base gap-2"><Ship className="h-4 w-4" /> Vessels & Stock</TabsTrigger>
-                            <TabsTrigger value="payments" className="text-base gap-2"><IndianRupee className="h-4 w-4" /> Payments</TabsTrigger>
-                            <TabsTrigger value="documents" className="text-base gap-2"><FileText className="h-4 w-4" /> Documents</TabsTrigger>
+                        <TabsList className="grid w-full grid-cols-2 lg:grid-cols-7 lg:h-14 mb-16 lg:mb-4 gap-2 lg:gap-0">
+                            <TabsTrigger value="deals" className="text-sm gap-2"><Briefcase className="h-4 w-4" /> Deals</TabsTrigger>
+                            <TabsTrigger value="stock" className="text-sm gap-2"><Ship className="h-4 w-4" /> Stock</TabsTrigger>
+                            <TabsTrigger value="lifting" className="text-sm gap-2"><Truck className="h-4 w-4" /> Lifting</TabsTrigger>
+                            <TabsTrigger value="ledger" className="text-sm gap-2"><BookOpen className="h-4 w-4" /> Ledger & Pay</TabsTrigger>
+                            <TabsTrigger value="documents" className="text-sm gap-2"><FileText className="h-4 w-4" /> Docs</TabsTrigger>
+                            <TabsTrigger value="analytics" className="text-sm gap-2"><BarChart3 className="h-4 w-4" /> Analytics</TabsTrigger>
+                            <TabsTrigger value="social" className="text-sm gap-2"><Globe className="h-4 w-4" /> Chat & Social</TabsTrigger>
                         </TabsList>
                         
                         {/* DEALS TAB */}
@@ -113,7 +117,7 @@ export default function GuideIndex() {
                                                 <Badge variant="default" className="mt-1 shrink-0">Truck Number</Badge>
                                                 <div>
                                                     <p className="font-medium">The physical vehicle ID.</p>
-                                                    <p className="text-sm text-muted-foreground mt-1">Used by Gate Pass Generation Officers (GPGO) to verify which vehicle is loading the cargo.</p>
+                                                    <p className="text-sm text-muted-foreground mt-1">Used by GPGOs to verify which vehicle is loading the cargo.</p>
                                                 </div>
                                             </li>
                                             <li className="flex gap-4 items-start p-4 bg-muted/30 rounded-lg">
@@ -136,38 +140,24 @@ export default function GuideIndex() {
                             </Card>
                         </TabsContent>
 
-                        {/* VESSELS TAB */}
-                        <TabsContent value="vessels" className="mt-6 space-y-6">
+                        {/* STOCK TAB */}
+                        <TabsContent value="stock" className="mt-6 space-y-6">
                             <Card>
                                 <CardHeader>
-                                    <CardTitle className="text-2xl">Vessels & Stock Module</CardTitle>
-                                    <CardDescription>Managing the influx and outflow of physical inventory.</CardDescription>
+                                    <CardTitle className="text-2xl">Stock Module</CardTitle>
+                                    <CardDescription>Managing the influx and available inventory of vessels.</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-8">
                                     <div>
                                         <h3 className="font-semibold text-lg flex items-center gap-2 mb-3 border-b pb-2"><Anchor className="h-5 w-5 text-muted-foreground" /> Module Flow</h3>
                                         <p className="text-muted-foreground leading-relaxed">
-                                            When a ship docks, an Admin creates a Vessel record with its total cargo weight. As Deals are made and Gate Passes are uploaded (proving cargo left the port), the system automatically deducts the weight from the Vessel's available stock.
+                                            When a ship docks, an Admin creates a Vessel record with its total cargo weight. This becomes the <strong>Total Capacity</strong>. As Deals are executed and cargo is "Lifted", the system automatically tracks deductions. Admins can also perform manual <strong>Stock Adjustments</strong> for shrinkage or damages.
                                         </p>
                                     </div>
                                     
                                     <div>
                                         <h3 className="font-semibold text-lg flex items-center gap-2 mb-4 border-b pb-2"><FileCheck className="h-5 w-5 text-muted-foreground" /> Key Fields & Purpose</h3>
                                         <ul className="grid gap-6 md:grid-cols-2">
-                                            <li className="flex gap-4 items-start p-4 bg-teal-50 dark:bg-teal-950/20 rounded-lg">
-                                                <Badge variant="outline" className="mt-1 bg-teal-100 text-teal-800 border-teal-300 shrink-0 dark:bg-teal-900 dark:text-teal-100">Vessel Name</Badge>
-                                                <div>
-                                                    <p className="font-medium">The identity of the ship.</p>
-                                                    <p className="text-sm text-muted-foreground mt-1">Used globally to filter deals and identify the origin of the goods.</p>
-                                                </div>
-                                            </li>
-                                            <li className="flex gap-4 items-start p-4 bg-teal-50 dark:bg-teal-950/20 rounded-lg">
-                                                <Badge variant="outline" className="mt-1 bg-teal-100 text-teal-800 border-teal-300 shrink-0 dark:bg-teal-900 dark:text-teal-100">Arrival Date</Badge>
-                                                <div>
-                                                    <p className="font-medium">Date of docking.</p>
-                                                    <p className="text-sm text-muted-foreground mt-1">Tracks the chronological order of cargo availability and port fees.</p>
-                                                </div>
-                                            </li>
                                             <li className="flex gap-4 items-start p-4 bg-teal-50 dark:bg-teal-950/20 rounded-lg">
                                                 <Badge variant="outline" className="mt-1 bg-teal-100 text-teal-800 border-teal-300 shrink-0 dark:bg-teal-900 dark:text-teal-100">Total Capacity</Badge>
                                                 <div>
@@ -179,7 +169,14 @@ export default function GuideIndex() {
                                                 <Badge variant="outline" className="mt-1 bg-teal-100 text-teal-800 border-teal-300 shrink-0 dark:bg-teal-900 dark:text-teal-100">Available Stock</Badge>
                                                 <div>
                                                     <p className="font-medium">Current remaining cargo.</p>
-                                                    <p className="text-sm text-muted-foreground mt-1">Calculated dynamically based on Gate Passes. Prevents Traders from selling cargo that no longer exists.</p>
+                                                    <p className="text-sm text-muted-foreground mt-1">Calculated dynamically based on Liftings. Prevents Traders from selling cargo that no longer exists.</p>
+                                                </div>
+                                            </li>
+                                            <li className="flex gap-4 items-start p-4 bg-teal-50 dark:bg-teal-950/20 rounded-lg">
+                                                <Badge variant="outline" className="mt-1 bg-teal-100 text-teal-800 border-teal-300 shrink-0 dark:bg-teal-900 dark:text-teal-100">Adjustments</Badge>
+                                                <div>
+                                                    <p className="font-medium">Manual stock corrections.</p>
+                                                    <p className="text-sm text-muted-foreground mt-1">Used to record spilled, damaged, or unaccounted cargo, directly modifying Available Stock.</p>
                                                 </div>
                                             </li>
                                         </ul>
@@ -188,23 +185,71 @@ export default function GuideIndex() {
                             </Card>
                         </TabsContent>
 
-                        {/* PAYMENTS TAB */}
-                        <TabsContent value="payments" className="mt-6 space-y-6">
+                        {/* LIFTING TAB */}
+                        <TabsContent value="lifting" className="mt-6 space-y-6">
                             <Card>
                                 <CardHeader>
-                                    <CardTitle className="text-2xl">Payments Module</CardTitle>
-                                    <CardDescription>Financial tracking and security.</CardDescription>
+                                    <CardTitle className="text-2xl">Lifting Module</CardTitle>
+                                    <CardDescription>Tracking the physical outflow of goods from the port.</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-8">
                                     <div>
                                         <h3 className="font-semibold text-lg flex items-center gap-2 mb-3 border-b pb-2"><Anchor className="h-5 w-5 text-muted-foreground" /> Module Flow</h3>
                                         <p className="text-muted-foreground leading-relaxed">
-                                            Payment tracking is strictly controlled. <strong>Only the Seller assigned to a deal can update its payment status.</strong> Once the Buyer transfers funds, the Seller verifies the bank receipt and updates the system. This provides an undisputable source of truth for the entire chain.
+                                            <strong>"Lifting"</strong> refers to the physical act of a truck loading cargo and leaving the facility. When a Gate Pass is created or an official weight is registered, a Lifting record is generated. This ensures stock isn't just "promised" in a Deal, but officially deducted upon exit.
                                         </p>
+                                        
+                                        <div className="flex items-center gap-4 mt-4 bg-orange-50 dark:bg-orange-950/20 p-4 rounded-lg border border-orange-100 dark:border-orange-900/50">
+                                            <FileText className="text-orange-500 h-6 w-6 shrink-0" />
+                                            <ArrowRight className="text-muted-foreground h-4 w-4 shrink-0" />
+                                            <Scale className="text-orange-500 h-6 w-6 shrink-0" />
+                                            <ArrowRight className="text-muted-foreground h-4 w-4 shrink-0" />
+                                            <Truck className="text-orange-500 h-6 w-6 shrink-0" />
+                                            <p className="text-sm font-medium ml-2">Gate Pass Uploaded &rarr; Weight Registered &rarr; Stock Deducted (Lifted)</p>
+                                        </div>
                                     </div>
                                     
                                     <div>
                                         <h3 className="font-semibold text-lg flex items-center gap-2 mb-4 border-b pb-2"><FileCheck className="h-5 w-5 text-muted-foreground" /> Key Fields & Purpose</h3>
+                                        <ul className="grid gap-6 md:grid-cols-2">
+                                            <li className="flex gap-4 items-start p-4 bg-orange-50 dark:bg-orange-950/20 rounded-lg">
+                                                <Badge variant="outline" className="mt-1 bg-orange-100 text-orange-800 border-orange-300 shrink-0 dark:bg-orange-900 dark:text-orange-100">Lifting Date</Badge>
+                                                <div>
+                                                    <p className="font-medium">When the truck departed.</p>
+                                                    <p className="text-sm text-muted-foreground mt-1">Crucial for resolving timelines and Demurrage (delay) disputes.</p>
+                                                </div>
+                                            </li>
+                                            <li className="flex gap-4 items-start p-4 bg-orange-50 dark:bg-orange-950/20 rounded-lg">
+                                                <Badge variant="outline" className="mt-1 bg-orange-100 text-orange-800 border-orange-300 shrink-0 dark:bg-orange-900 dark:text-orange-100">Lifted Quantity</Badge>
+                                                <div>
+                                                    <p className="font-medium">Exact weight transferred.</p>
+                                                    <p className="text-sm text-muted-foreground mt-1">The actual metric tonnage that decreases the Vessel's Available Stock.</p>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </TabsContent>
+
+                        {/* PAYMENTS & LEDGER TAB */}
+                        <TabsContent value="ledger" className="mt-6 space-y-6">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-2xl">Payments & Ledger Module</CardTitle>
+                                    <CardDescription>Financial state tracking and historical ledgers.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-8">
+                                    <div>
+                                        <h3 className="font-semibold text-lg flex items-center gap-2 mb-3 border-b pb-2"><Anchor className="h-5 w-5 text-muted-foreground" /> Module Flow</h3>
+                                        <p className="text-muted-foreground leading-relaxed">
+                                            Payment tracking is strictly controlled. <strong>Only the Seller assigned to a deal can update its payment status.</strong> 
+                                            Behind the scenes, every payment update creates a <strong>Ledger Transaction</strong>. Instead of just overwriting the status, the Ledger maintains an unalterable timeline of credits and debits, showing exactly when partial payments were made.
+                                        </p>
+                                    </div>
+                                    
+                                    <div>
+                                        <h3 className="font-semibold text-lg flex items-center gap-2 mb-4 border-b pb-2"><ListOrdered className="h-5 w-5 text-muted-foreground" /> Ledger & Payment Fields</h3>
                                         <ul className="grid gap-6 md:grid-cols-2">
                                             <li className="flex gap-4 items-start p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
                                                 <Badge variant="outline" className="mt-1 bg-green-100 text-green-800 border-green-300 shrink-0 dark:bg-green-900 dark:text-green-100">Payment Status</Badge>
@@ -220,10 +265,10 @@ export default function GuideIndex() {
                                             </li>
                                             <div className="space-y-6">
                                                 <li className="flex gap-4 items-start p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
-                                                    <Badge variant="outline" className="mt-1 bg-green-100 text-green-800 border-green-300 shrink-0 dark:bg-green-900 dark:text-green-100">Amount (₹)</Badge>
+                                                    <Badge variant="outline" className="mt-1 bg-green-100 text-green-800 border-green-300 shrink-0 dark:bg-green-900 dark:text-green-100">Ledger Entry (Amount)</Badge>
                                                     <div>
-                                                        <p className="font-medium">The transaction value.</p>
-                                                        <p className="text-sm text-muted-foreground mt-1">How much money was actually received in the current update.</p>
+                                                        <p className="font-medium">A single transaction record.</p>
+                                                        <p className="text-sm text-muted-foreground mt-1">Logs the exact amount paid on a specific date, creating a trail of receipts.</p>
                                                     </div>
                                                 </li>
                                                 <li className="flex gap-4 items-start p-4 bg-green-50 dark:bg-green-950/20 rounded-lg">
@@ -261,7 +306,7 @@ export default function GuideIndex() {
                                             <li className="flex flex-col gap-3 p-5 bg-orange-50 dark:bg-orange-950/20 rounded-xl border border-orange-100 dark:border-orange-900/50 items-center text-center">
                                                 <div className="p-3 bg-orange-100 dark:bg-orange-900/50 rounded-full text-orange-700 dark:text-orange-300"><Truck className="h-6 w-6" /></div>
                                                 <p className="font-bold text-lg">Gate Pass</p>
-                                                <p className="text-sm text-muted-foreground">Uploaded by the GPGO at the port. It proves the truck (matching the Deal's Truck Number) has been loaded with cargo and has exited the facility.</p>
+                                                <p className="text-sm text-muted-foreground">Uploaded by the GPGO at the port. It proves the truck has been loaded with cargo and has exited the facility.</p>
                                             </li>
                                             <li className="flex flex-col gap-3 p-5 bg-orange-50 dark:bg-orange-950/20 rounded-xl border border-orange-100 dark:border-orange-900/50 items-center text-center">
                                                 <div className="p-3 bg-orange-100 dark:bg-orange-900/50 rounded-full text-orange-700 dark:text-orange-300"><Banknote className="h-6 w-6" /></div>
@@ -274,6 +319,100 @@ export default function GuideIndex() {
                                                 <p className="text-sm text-muted-foreground">Loading Port Report. Attached to the vessel, detailing the quality, quantity, and customs clearance of the entire ship's cargo.</p>
                                             </li>
                                         </ul>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </TabsContent>
+
+                        {/* ANALYTICS TAB */}
+                        <TabsContent value="analytics" className="mt-6 space-y-6">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-2xl">Analytics Module</CardTitle>
+                                    <CardDescription>High-level insights for business intelligence and tracking.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-8">
+                                    <div>
+                                        <h3 className="font-semibold text-lg flex items-center gap-2 mb-3 border-b pb-2"><Anchor className="h-5 w-5 text-muted-foreground" /> Module Flow</h3>
+                                        <p className="text-muted-foreground leading-relaxed">
+                                            The Analytics page continuously aggregates data from Deals, Payments, and Stock modules. It presents this data visually to help business owners identify trends, spot payment bottlenecks, and audit financial health.
+                                        </p>
+                                    </div>
+                                    
+                                    <div>
+                                        <h3 className="font-semibold text-lg flex items-center gap-2 mb-4 border-b pb-2"><BarChart3 className="h-5 w-5 text-muted-foreground" /> Key Analytics Features</h3>
+                                        <ul className="grid gap-6 md:grid-cols-2">
+                                            <li className="flex gap-4 items-start p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-100 dark:border-blue-900/50">
+                                                <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-full shrink-0"><IndianRupee className="h-5 w-5 text-blue-600 dark:text-blue-400" /></div>
+                                                <div>
+                                                    <p className="font-medium">Revenue Trends</p>
+                                                    <p className="text-sm text-muted-foreground mt-1">Visual charts displaying income generated from deals over months or years, helping forecast cash flow.</p>
+                                                </div>
+                                            </li>
+                                            <li className="flex gap-4 items-start p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-100 dark:border-blue-900/50">
+                                                <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-full shrink-0"><Ship className="h-5 w-5 text-blue-600 dark:text-blue-400" /></div>
+                                                <div>
+                                                    <p className="font-medium">Stock Movement</p>
+                                                    <p className="text-sm text-muted-foreground mt-1">Metrics on how quickly vessels are being emptied, analyzing supply chain efficiency.</p>
+                                                </div>
+                                            </li>
+                                            <li className="flex gap-4 items-start p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-100 dark:border-blue-900/50 md:col-span-2">
+                                                <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-full shrink-0"><FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" /></div>
+                                                <div>
+                                                    <p className="font-medium">CSV Exports</p>
+                                                    <p className="text-sm text-muted-foreground mt-1">High-volume data generation allowing administrators to export financial and support auditing records directly to Excel.</p>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </TabsContent>
+
+                        {/* SOCIAL & CHAT TAB */}
+                        <TabsContent value="social" className="mt-6 space-y-6">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-2xl">Chat & Network Posts Modules</CardTitle>
+                                    <CardDescription>Connecting the logistics community through real-time communication and social feeds.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-8">
+                                    <div className="grid md:grid-cols-2 gap-8">
+                                        {/* Chat Section */}
+                                        <div className="space-y-4">
+                                            <h3 className="font-semibold text-lg flex items-center gap-2 border-b pb-2"><MessageSquare className="h-5 w-5 text-indigo-500" /> Chat Module</h3>
+                                            <p className="text-muted-foreground text-sm leading-relaxed">
+                                                Avoid losing context in external apps like WhatsApp. The Chat module allows Traders, Buyers, and Sellers to discuss terms directly within the platform.
+                                            </p>
+                                            <ul className="space-y-3">
+                                                <li className="flex gap-3 items-start">
+                                                    <Pin className="h-4 w-4 text-indigo-500 mt-0.5 shrink-0" />
+                                                    <div className="text-sm"><span className="font-semibold">Message Pinning:</span> Save crucial rate negotiations or terms so they don't get lost in the chat history.</div>
+                                                </li>
+                                                <li className="flex gap-3 items-start">
+                                                    <BellRing className="h-4 w-4 text-indigo-500 mt-0.5 shrink-0" />
+                                                    <div className="text-sm"><span className="font-semibold">Reminders:</span> Set alerts on specific messages to follow up on payments or dispatches later.</div>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                        {/* Network Section */}
+                                        <div className="space-y-4">
+                                            <h3 className="font-semibold text-lg flex items-center gap-2 border-b pb-2"><Globe className="h-5 w-5 text-pink-500" /> Network Posts</h3>
+                                            <p className="text-muted-foreground text-sm leading-relaxed">
+                                                A LinkedIn-style social feed designed specifically for industry professionals to share market trends, available vessels, and company updates.
+                                            </p>
+                                            <ul className="space-y-3">
+                                                <li className="flex gap-3 items-start">
+                                                    <FileText className="h-4 w-4 text-pink-500 mt-0.5 shrink-0" />
+                                                    <div className="text-sm"><span className="font-semibold">Status Updates:</span> Post public broadcasts to all users on the platform.</div>
+                                                </li>
+                                                <li className="flex gap-3 items-start">
+                                                    <Share2 className="h-4 w-4 text-pink-500 mt-0.5 shrink-0" />
+                                                    <div className="text-sm"><span className="font-semibold">Social Engagement:</span> Like, comment, and share posts to build your industry network and reputation.</div>
+                                                </li>
+                                            </ul>
+                                        </div>
                                     </div>
                                 </CardContent>
                             </Card>
