@@ -13,6 +13,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard/analytics', [\App\Http\Controllers\DashboardController::class, 'analytics'])
         ->name('dashboard.analytics');
 
+    // Guide
+    Route::get('guide', function () {
+        return Inertia::render('Guide/Index');
+    })->name('guide.index');
+
     // Network Posts
     Route::post('network/posts', [\App\Http\Controllers\NetworkPostController::class, 'store'])->name('network.posts.store');
     Route::post('network/posts/{post}/like', [\App\Http\Controllers\NetworkPostController::class, 'like'])->name('network.posts.like');

@@ -33,6 +33,11 @@ const mainNavItems: NavItem[] = [
         url: '/dashboard/analytics',
         icon: LayoutGrid,
     },
+    {
+        title: 'Platform Guide',
+        url: '/guide',
+        icon: BookOpen,
+    },
 ];
 
 const footerNavItems: NavItem[] = [
