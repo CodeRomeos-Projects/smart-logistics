@@ -139,7 +139,6 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                     <Input
                         id="name"
                         type="text"
-                        required
                         autoFocus
                         tabIndex={1}
                         autoComplete="name"
@@ -157,7 +156,6 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                     <Input
                         id="phone"
                         type="tel"
-                        required
                         tabIndex={2}
                         autoComplete="tel"
                         value={data.phone}
@@ -174,7 +172,6 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                     <Input
                         id="email"
                         type="email"
-                        required
                         tabIndex={3}
                         autoComplete="email"
                         value={data.email}
@@ -191,7 +188,6 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                     <Input
                         id="password"
                         type="password"
-                        required
                         tabIndex={4}
                         autoComplete="new-password"
                         value={data.password}
@@ -208,7 +204,6 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                     <Input
                         id="password_confirmation"
                         type="password"
-                        required
                         tabIndex={5}
                         autoComplete="new-password"
                         value={data.password_confirmation}
@@ -256,7 +251,6 @@ export default function RegisterWithEmail({ categories, countries, states, citie
                         <Input
                             id="designation"
                             type="text"
-                            required
                             tabIndex={6}
                             value={data.designation}
                             onChange={(e) => setData('designation', e.target.value)}

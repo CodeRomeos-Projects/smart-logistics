@@ -152,7 +152,6 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
                         type="text"
                         value={data.name}
                         onChange={(e) => setData('name', e.target.value)}
-                        required
                         autoComplete="name"
                         className={errors.name ? 'border-red-500' : ''}
                         disabled={processing}
@@ -167,7 +166,6 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
                         type="tel"
                         value={data.phone}
                         onChange={(e) => setData('phone', e.target.value)}
-                        required
                         autoComplete="tel"
                         className={errors.phone ? 'border-red-500' : ''}
                         disabled={processing}
@@ -213,7 +211,6 @@ export default function RegisterWithMobileOTP({ categories, countries, states, c
                     <Input
                         id="designation"
                         type="text"
-                        required
                         value={data.designation}
                         onChange={(e) => setData('designation', e.target.value)}
                         disabled={processing}

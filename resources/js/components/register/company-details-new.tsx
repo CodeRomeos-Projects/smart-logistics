@@ -3,6 +3,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FileUpIcon } from 'lucide-react';
 import React from 'react';
+import InputError from '@/components/input-error';
 
 type CompanyCategory = {
     id: number;
@@ -45,11 +46,10 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                     type="text"
                     value={data.company_name}
                     onChange={(e) => setData('company_name', e.target.value)}
-                    required={required}
                     className={errors.company_name ? 'border-red-500' : ''}
                     placeholder="Enter company name"
                 />
-                {errors.company_name && <p className="text-sm text-red-500">{errors.company_name}</p>}
+                <InputError message={errors.company_name} />
             </div>
 
             <div>
@@ -61,7 +61,7 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                     onChange={(e) => setData('gst_number', e.target.value)}
                     className={errors.gst_number ? 'border-red-500' : ''}
                 />
-                {errors.gst_number && <p className="text-sm text-red-500">{errors.gst_number}</p>}
+                <InputError message={errors.gst_number} />
             </div>
 
             <div>
@@ -71,10 +71,9 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                     type="text"
                     value={data.address}
                     onChange={(e) => setData('address', e.target.value)}
-                    required={required}
                     className={errors.address ? 'border-red-500' : ''}
                 />
-                {errors.address && <p className="text-sm text-red-500">{errors.address}</p>}
+                <InputError message={errors.address} />
             </div>
 
             <div>
@@ -84,10 +83,9 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                     type="text"
                     value={data.postal_code}
                     onChange={(e) => setData('postal_code', e.target.value)}
-                    required={required}
                     className={errors.postal_code ? 'border-red-500' : ''}
                 />
-                {errors.postal_code && <p className="text-sm text-red-500">{errors.postal_code}</p>}
+                <InputError message={errors.postal_code} />
             </div>
 
             <div>
@@ -97,10 +95,9 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                     type="tel"
                     value={data.company_phone}
                     onChange={(e) => setData('company_phone', e.target.value)}
-                    required={required}
                     className={errors.company_phone ? 'border-red-500' : ''}
                 />
-                {errors.company_phone && <p className="text-sm text-red-500">{errors.company_phone}</p>}
+                <InputError message={errors.company_phone} />
             </div>
 
             <div>
@@ -110,10 +107,9 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                     type="email"
                     value={data.company_email}
                     onChange={(e) => setData('company_email', e.target.value)}
-                    required={required}
                     className={errors.company_email ? 'border-red-500' : ''}
                 />
-                {errors.company_email && <p className="text-sm text-red-500">{errors.company_email}</p>}
+                <InputError message={errors.company_email} />
             </div>
 
             <div>
@@ -125,7 +121,7 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                     onChange={(e) => setData('website', e.target.value)}
                     className={errors.website ? 'border-red-500' : ''}
                 />
-                {errors.website && <p className="text-sm text-red-500">{errors.website}</p>}
+                <InputError message={errors.website} />
             </div>
 
             <div>
@@ -150,7 +146,7 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                         ))}
                     </SelectContent>
                 </Select>
-                {errors.company_category_id && <p className="text-sm text-red-500">{errors.company_category_id}</p>}
+                <InputError message={errors.company_category_id} />
             </div>
 
             <div>
@@ -158,24 +154,25 @@ function CompanyDetailsNew({ categories, data, setData, errors, required = true 
                 <div className="mt-2">
                     <label
                         htmlFor="verification_document"
-                        className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-6 hover:bg-gray-100"
+                        className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 transition-colors hover:bg-gray-100 ${
+                            errors.verification_document ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-gray-50'
+                        }`}
                     >
-                        <FileUpIcon className="mb-2 h-8 w-8 text-gray-400" />
-                        <span className="text-sm text-gray-600">
+                        <FileUpIcon className={`mb-2 h-8 w-8 ${errors.verification_document ? 'text-red-400' : 'text-gray-400'}`} />
+                        <span className={`text-sm ${errors.verification_document ? 'text-red-600' : 'text-gray-600'}`}>
                             {data.verification_document ? data.verification_document.name : 'Click to upload or drag and drop'}
                         </span>
-                        <span className="text-xs text-gray-500">PDF, PNG, JPG (Max 5MB)</span>
+                        <span className={`text-xs ${errors.verification_document ? 'text-red-500/80' : 'text-gray-500'}`}>PDF, PNG, JPG (Max 5MB)</span>
                         <input
                             id="verification_document"
                             type="file"
                             accept=".pdf,.png,.jpg,.jpeg"
                             onChange={handleFileChange}
                             className="hidden"
-                            required={required}
                         />
                     </label>
                 </div>
-                {errors.verification_document && <p className="text-sm text-red-500">{errors.verification_document}</p>}
+                {errors.verification_document && <p className="text-sm text-red-500 mt-1">{errors.verification_document}</p>}
                 <p className="text-muted-foreground mt-1 text-xs">Required for new company registration. You will become the admin.</p>
             </div>
         </div>
